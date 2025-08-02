@@ -23,3 +23,9 @@ export const PrescriptionsCacheKeys = Object.freeze({
 export const HospitalCacheKeys = Object.freeze({
     Hospital: 'hospital'
 })
+
+export const NotificationsCacheKeys = Object.freeze({
+    Notifications: 'notifications',
+    Status: 'status',
+    UnreadCount: 'unread-count'
+})

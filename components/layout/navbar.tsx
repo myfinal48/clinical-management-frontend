@@ -1,10 +1,10 @@
-import { Bell, Search } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { UserNav } from "@/components/layout"
 import type { AuthSession } from "@/types/next-auth"
 import {ModeToggle, Logo} from "@/components/global";
+import { NotificationButton } from "@/components/modules/notifications";
 
 interface NavbarProps {
     session: AuthSession
@@ -23,10 +23,7 @@ export function Navbar({ session }: Readonly<NavbarProps>) {
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon">
-                        <Bell className="h-4 w-4" />
-                        <span className="sr-only">Notifications</span>
-                    </Button>
+                    <NotificationButton />
                     <ModeToggle />
                     <UserNav session={session} />
                 </div>

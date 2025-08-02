@@ -1,5 +1,6 @@
 import {ThemeProvider, QueryProvider, SessionProviders} from "@/providers";
 import {Toaster} from "@/components/ui/sonner";
+import { NotificationProvider } from "@/context/NotificationContext";
 
 export function AppProvider({children}: Readonly<{ children: React.ReactNode; }>) {
     return (
@@ -10,10 +11,14 @@ export function AppProvider({children}: Readonly<{ children: React.ReactNode; }>
             disableTransitionOnChange
         >
             <QueryProvider>
-                <SessionProviders>{children}</SessionProviders>
+                <SessionProviders>
+                    <NotificationProvider>
+                        {children}
+                    </NotificationProvider>
+                </SessionProviders>
             </QueryProvider>
             <Toaster
-                position={"bottom-right"}
+                position={"top-right"}
                 richColors={true}
                 closeButton={true}
             />

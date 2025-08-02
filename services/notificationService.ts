@@ -1,0 +1,41 @@
+import { apiClient } from '@/lib/axios';
+import { NotificationDTO } from '@/types';
+
+const BASE_URL = '/notifications'
+export const notificationService = {
+  getUserNotifications: async (userId: number, unreadOnly?: boolean): Promise<NotificationDTO[]> => {
+    const params = unreadOnly ? { unreadOnly: true } : {};
+    const response = await apiClient.get(`${BASE_URL}/users/${userId}`, { params });
+    return response.data;
+  },
+
+  getUnreadCount: async (userId: number): Promise<number> => {
+    const response = await apiClient.get(`${BASE_URL}/users/${userId}/unread-count`);
+    return response.data;
+  },
+
+  markAsRead: async (notificationIds: number[], userId: number): Promise<void> => {
+    await apiClient.patch(`${BASE_URL}/mark-read`, {
+      notificationIds,
+      userId
+    });
+  },
+
+  archiveNotification: async (notificationId: number, userId: number): Promise<void> => {
+    await apiClient.patch(`${BASE_URL}/archive`, {
+      notificationId,
+      userId
+    });
+  },
+
+  deleteNotificationForUser: async (notificationId: number, userId: number): Promise<void> => {
+    await apiClient.delete(`${BASE_URL}/${notificationId}/users/${userId}`);
+  },
+
+  getNotificationsByStatus: async (userId: number, status: string): Promise<NotificationDTO[]> => {
+    const response = await apiClient.get(`${BASE_URL}/status`, {
+      params: { userId, status }
+    });
+    return response.data;
+  }
+};
