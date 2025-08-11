@@ -61,7 +61,6 @@ export const InvoiceManagement: React.FC = () => {
     setConfirmPayOpen(true);
   };
 
-  // Filtrage par recherche avancée (tous les mots doivent être présents dans au moins un champ)
   const filteredInvoices = invoices.filter(inv => {
     const searchWords = search.toLowerCase().split(/\s+/).filter(Boolean);
     const fields = [

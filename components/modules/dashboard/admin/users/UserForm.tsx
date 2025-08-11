@@ -60,7 +60,6 @@ export function UserForm({
   user,
   mode,
 }: UserFormProps) {
-  // Use useUser hook for both create and update operations
   const { createUser, updateUser } = useUser({ userId: user?.id })
 
   const form = useForm<UserFormData>({
@@ -75,7 +74,6 @@ export function UserForm({
     },
   })
 
-  // Reset form when user prop changes
   useEffect(() => {
     if (user && mode === "edit") {
       form.reset({

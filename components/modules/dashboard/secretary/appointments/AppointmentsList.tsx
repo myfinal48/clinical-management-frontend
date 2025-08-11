@@ -26,7 +26,6 @@ export function AppointmentsList() {
   const { data: allAppointments, isLoading, error, refetch } = useAllAppointments()
   const { data: filteredAppointments } = useFilteredAppointments(filters)
 
-  // Fonction utilitaire pour s'assurer qu'on a un tableau
   const ensureArray = (
     data: AppointmentResponseDTO[] | { data?: AppointmentResponseDTO[]; appointments?: AppointmentResponseDTO[]; content?: AppointmentResponseDTO[] } | undefined
   ): AppointmentResponseDTO[] => {
@@ -64,14 +63,12 @@ export function AppointmentsList() {
   }
 
   const handleSearch = (): void => {
-    // La recherche est automatique via useFilteredAppointments
   }
 
   const handleResetFilters = (): void => {
     setFilters({})
   }
 
-  // Filtrer par statut selon l'onglet actif
   const getFilteredByTab = (appointments: AppointmentResponseDTO[] | undefined) => {
     if (!appointments) return []
 
@@ -101,7 +98,6 @@ export function AppointmentsList() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Rendez-vous</h1>
@@ -113,7 +109,6 @@ export function AppointmentsList() {
         </Button>
       </div>
 
-      {/* Filtres */}
       <AppointmentFiltersComponent
         filters={filters}
         onFiltersChange={setFilters}
@@ -121,7 +116,6 @@ export function AppointmentsList() {
         onReset={handleResetFilters}
       />
 
-      {/* Onglets et liste */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -186,7 +180,6 @@ export function AppointmentsList() {
         </CardContent>
       </Card>
 
-      {/* Dialog Formulaire */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>

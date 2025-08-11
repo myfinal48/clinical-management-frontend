@@ -26,7 +26,6 @@ export function HospitalInfo() {
       <HospitalInfoHeader totalCount={hospitalInfos?.length ?? 0} hasHospitalInfo={!!hasHospitalInfo} />
       <HospitalInfoGrid hospitalInfos={hospitalInfos ?? []} />
 
-      {/* Floating Add Button - Only show if no hospital info exists */}
       {!hasHospitalInfo && (
         <div className="fixed bottom-6 right-6 z-50">
           <Button

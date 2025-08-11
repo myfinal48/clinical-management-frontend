@@ -91,7 +91,6 @@ export function PrescriptionCard({ prescription, patients = [], doctors = [] }: 
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {/* Patient Info */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium">
               <User className="h-4 w-4 text-muted-foreground" />
@@ -109,7 +108,6 @@ export function PrescriptionCard({ prescription, patients = [], doctors = [] }: 
 
           <Separator />
 
-          {/* Doctor Info */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Stethoscope className="h-4 w-4 text-muted-foreground" />
@@ -124,7 +122,6 @@ export function PrescriptionCard({ prescription, patients = [], doctors = [] }: 
 
           <Separator />
 
-          {/* Medical Content Preview */}
           <div className="space-y-3">
             <div>
               <p className="text-sm font-bold mb-1">Diagnostic</p>

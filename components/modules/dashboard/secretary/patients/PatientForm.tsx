@@ -62,7 +62,6 @@ export function PatientForm({ initialData, onSubmit, onError, loading }: Readonl
     form.reset(initialData || {});
   }, [initialData, form.reset, form]);
 
-  // Focus sur le premier champ en erreur
   React.useEffect(() => {
     if (Object.keys(form.formState.errors).length > 0) {
       const firstErrorField = Object.keys(form.formState.errors)[0] as keyof PatientRequestData;

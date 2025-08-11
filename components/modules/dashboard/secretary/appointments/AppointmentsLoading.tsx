@@ -7,7 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 export function AppointmentsLoading() {
   return (
     <div className="space-y-6">
-      {/* Header Loading */}
       <div className="flex justify-between items-center">
         <div className="space-y-2">
           <Skeleton className="h-8 w-48" />
@@ -16,7 +15,6 @@ export function AppointmentsLoading() {
         <Skeleton className="h-10 w-40" />
       </div>
 
-      {/* Calendar Loading */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
@@ -39,7 +37,6 @@ export function AppointmentsLoading() {
             </div>
           </div>
 
-          {/* Calendar skeleton */}
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <Skeleton className="h-8 w-32" />
@@ -55,7 +52,6 @@ export function AppointmentsLoading() {
         </CardContent>
       </Card>
 
-      {/* Appointments List Loading */}
       <div className="grid gap-4">
         {[1, 2, 3].map((i) => (
           <Card key={i}>

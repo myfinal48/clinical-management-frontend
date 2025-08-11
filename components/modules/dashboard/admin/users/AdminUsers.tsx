@@ -10,10 +10,8 @@ export function AdminUsers() {
   const [searchQuery, setSearchQuery] = useState("")
   const [showCreateDialog, setShowCreateDialog] = useState(false)
   
-  // Récupération des données depuis l'API
   const { getUsers } = useUsers()
 
-  // Extraction des données et états
   const users = getUsers.data
   const isLoading = getUsers.isLoading
   const error = getUsers.error
@@ -55,7 +53,6 @@ export function AdminUsers() {
       />
       <AdminUsersGrid users={filteredUsers} />
 
-      {/* Floating Add Button */}
       <div className="fixed bottom-6 right-6 z-50">
         <Button
           onClick={() => setShowCreateDialog(true)}

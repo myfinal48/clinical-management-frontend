@@ -12,11 +12,9 @@ export function AdminDashboard() {
     const { getUsers } = useUsers();
     const { getTotalPaid, getPaidInvoices } = useInvoices({});
 
-    // Filtrer les docteurs
     const doctors = getUsers.data?.filter(user => user.role === UserRoles.DOCTOR) || [];
     const totalPaid = getTotalPaid.data || 0;
 
-    // Calculer le revenu du mois en cours
     const monthlyRevenue = useMemo(() => {
         if (!getPaidInvoices.data) return 0;
         
@@ -81,7 +79,6 @@ export function AdminDashboard() {
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        {/* <div className="text-2xl font-bold">{isLoading ? "..." : monthAppointments.length}</div> */}
                         <p className="text-xs text-muted-foreground">+15% ce mois</p>
                     </CardContent>
                 </Card>

@@ -58,7 +58,6 @@ export function HospitalInfoCard({ hospitalInfo }: Readonly<HospitalInfoCardProp
         </CardHeader>
 
         <CardContent className="space-y-6">
-          {/* Logo Section */}
           {logoUrl && (
             <>
               <div className="space-y-3">
@@ -82,7 +81,6 @@ export function HospitalInfoCard({ hospitalInfo }: Readonly<HospitalInfoCardProp
             </>
           )}
 
-          {/* Contact Information */}
           <div className="space-y-4">
             <h4 className="font-semibold text-sm">Informations de contact</h4>
 

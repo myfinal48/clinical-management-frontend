@@ -73,7 +73,6 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Médecin */}
         <div className="space-y-2">
           <label className="text-sm font-medium flex items-center gap-2">
             <User className="h-4 w-4" />
@@ -101,7 +100,6 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
           </Select>
         </div>
 
-        {/* Date */}
         <div className="space-y-2">
           <label className="text-sm font-medium flex items-center gap-2">
             <Calendar className="h-4 w-4" />
@@ -129,7 +127,6 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
           </Popover>
         </div>
 
-        {/* Salle */}
         <div className="space-y-2">
           <label className="text-sm font-medium flex items-center gap-2">
             <MapPin className="h-4 w-4" />
@@ -150,7 +147,6 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
           </Select>
         </div>
 
-        {/* Filtres actifs */}
         {hasActiveFilters && (
           <div className="space-y-2">
             <label className="text-sm font-medium">Filtres actifs:</label>
@@ -189,7 +185,6 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
           </div>
         )}
 
-        {/* Actions */}
         <div className="flex gap-2 pt-4">
           <Button onClick={onSearch} className="flex-1" disabled={!hasActiveFilters}>
             <Search className="h-4 w-4 mr-2" />

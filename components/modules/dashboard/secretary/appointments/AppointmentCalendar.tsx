@@ -28,7 +28,6 @@ import {
 import type { AppointmentResponseDTO, CalendarEvent, CalendarView } from "@/types/appointment"
 import { useStaff } from "@/hooks/useUsers"
 
-// Définir la fonction en dehors du composant
 function renderEventContent(eventInfo: EventContentArg) {
   return (
     <div className="p-1 text-xs">
@@ -46,7 +45,6 @@ function renderEventContent(eventInfo: EventContentArg) {
 }
 
 export function AppointmentCalendar() {
-  // 1. States
   const [currentView, setCurrentView] = useState<CalendarView["type"]>("timeGridWeek")
   const [selectedDoctor, setSelectedDoctor] = useState<string>("")
   const [selectedRoom, setSelectedRoom] = useState<string>("")
@@ -62,7 +60,6 @@ export function AppointmentCalendar() {
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
 
-  // 2. Hooks (toujours AVANT tout return ou condition)
   const { data: appointments, isLoading, refetch } = useAllAppointments()
   const updateAppointment = useUpdateAppointment()
 
@@ -77,7 +74,6 @@ export function AppointmentCalendar() {
     selectedAppointment?.id,
   )
 
-  // 3. Constantes
   const rooms = useMemo(() => ["Salle 101", "Salle 102", "Salle 103", "Salle 201", "Salle 202"], [])
   const calendarViews: CalendarView[] = useMemo(() => [
     { type: "dayGridMonth", title: "Mois" },
@@ -103,12 +99,7 @@ export function AppointmentCalendar() {
     NO_SHOW: "Absent",
   } as const
 
-  // Fonction pour obtenir le nom du médecin à partir de son ID
-  /**
-   * Retourne le nom complet du médecin à partir de son ID.
-   * @param doctorId L'identifiant du médecin (string ou number)
-   * @returns Le nom complet du médecin ou un message d'erreur.
-   */
+  
   const getDoctorName = useCallback(
     (doctorId: string | number | undefined | null): string => {
       if (!doctorId) return "Médecin inconnu"
@@ -121,7 +112,6 @@ export function AppointmentCalendar() {
     [doctors, doctorsLoading]
   )
 
-  // 4. Mémorisation des events (évite surcharge)
   const calendarEvents: CalendarEvent[] = useMemo(() =>
     (appointments?.filter(a =>
       (!statusFilter || a.status === statusFilter) &&
@@ -133,7 +123,7 @@ export function AppointmentCalendar() {
       )
     ) || []).map((appointment) => {
       const startDate = new Date(appointment.dateTime)
-      const endDate = new Date(startDate.getTime() + 30 * 60000) // 30 minutes par défaut
+      const endDate = new Date(startDate.getTime() + 30 * 60000) 
       const colors = statusColors[appointment.status] || statusColors.SCHEDULED
       const doctorName = getDoctorName(appointment.doctorId)
       return {
@@ -157,7 +147,6 @@ export function AppointmentCalendar() {
     [appointments, statusColors, getDoctorName, statusFilter, selectedDoctor, selectedRoom, selectedDate]
   )
 
-  // 5. Callbacks
   const handleDateSelect = useCallback((selectInfo: DateSelectArg) => {
     setSelectedSlot({
       start: selectInfo.start,
@@ -203,14 +192,12 @@ export function AppointmentCalendar() {
     [updateAppointment]
   )
 
-  // 6. Effets
   useEffect(() => {
     if (conflictData?.hasConflict && conflictCheck.show) {
       setConflictCheck((prev) => ({ ...prev, show: false }))
     }
   }, [conflictData, conflictCheck.show])
 
-  // 7. Fonctions utilitaires
   const handleFormSuccess = useCallback((): void => {
     setIsFormOpen(false)
     setSelectedAppointment(undefined)
@@ -230,13 +217,11 @@ export function AppointmentCalendar() {
     setSelectedDate(null)
   }, [])
 
-  // Obtenir le nom du médecin sélectionné pour l'affichage
   const selectedDoctorName = useMemo(() => {
     if (!selectedDoctor) return ""
     return getDoctorName(selectedDoctor)
   }, [selectedDoctor, getDoctorName])
 
-  // 8. Loading/erreur
   if (doctorsLoading) {
     return (
       <Card>
@@ -279,10 +264,8 @@ export function AppointmentCalendar() {
     )
   }
 
-  // 9. Rendu principal
   return (
     <div className="space-y-6">
-      {/* Header avec filtres */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -292,7 +275,6 @@ export function AppointmentCalendar() {
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-4 items-center justify-between">
-            {/* Filtres */}
             <div className="flex flex-wrap gap-4 items-center">
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4" />
@@ -342,7 +324,6 @@ export function AppointmentCalendar() {
                 </Button>
               )}
             </div>
-            {/* Vues du calendrier */}
             <div className="flex gap-2">
               {calendarViews.map((view) => (
                 <Button
@@ -356,7 +337,6 @@ export function AppointmentCalendar() {
               ))}
             </div>
           </div>
-          {/* Légende des statuts cliquables */}
           <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t">
             <span className="text-sm font-medium">Statuts:</span>
             {Object.entries(statusColors).map(([status, colors]) => (
@@ -378,14 +358,12 @@ export function AppointmentCalendar() {
           </div>
         </CardContent>
       </Card>
-      {/* Notification de conflit */}
       {conflictData?.hasConflict && (
         <ConflictNotification
           conflict={conflictData}
           onClose={() => setConflictCheck((prev) => ({ ...prev, show: false }))}
         />
       )}
-      {/* Calendrier */}
       <Card>
         <CardContent className="p-6">
           <FullCalendar
@@ -425,7 +403,6 @@ export function AppointmentCalendar() {
           />
         </CardContent>
       </Card>
-      {/* Dialog Formulaire */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -439,7 +416,6 @@ export function AppointmentCalendar() {
           />
         </DialogContent>
       </Dialog>
-      {/* Dialog Détails */}
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
