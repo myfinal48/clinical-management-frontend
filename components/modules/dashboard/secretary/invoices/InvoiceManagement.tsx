@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Plus, MoreHorizontal } from 'lucide-react';
+import { Plus, MoreHorizontal, Download, Eye, Trash2 } from 'lucide-react';
 import { Invoice } from '@/types/invoice';
 import { InvoiceForm } from './InvoiceForm';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -25,11 +25,10 @@ export const InvoiceManagement: React.FC = () => {
   const [openForm, setOpenForm] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [confirmPayOpen, setConfirmPayOpen] = useState(false);
-  const [invoiceToPay, setInvoiceToPay] = useState<Invoice | null>(null);
-  const { payInvoice } = useInvoice({ invoiceId: invoiceToPay?.id });
+  const [invoiceToPay] = useState<Invoice | null>(null);
+  const { payInvoice, deleteInvoice, downloadInvoicePdf } = useInvoice({ invoiceId: invoiceToPay?.id });
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
-  const { deleteInvoice } = useInvoice({ invoiceId: invoiceToDelete?.id });
   const [search, setSearch] = useState('');
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedInvoiceDetail, setSelectedInvoiceDetail] = useState<Invoice | null>(null);
@@ -41,25 +40,34 @@ export const InvoiceManagement: React.FC = () => {
 
   const totalPaid = typeof getTotalPaid.data === 'number' ? getTotalPaid.data : 0;
 
-  const handleEdit = (invoice: Invoice) => {
-    setSelectedInvoice(invoice);
-    setOpenForm(true);
-  };
+
 
   const handleCreate = () => {
     setSelectedInvoice(null);
     setOpenForm(true);
   };
 
-  const handleDelete = (invoice: Invoice) => {
-    setInvoiceToDelete(invoice);
-    setConfirmDeleteOpen(true);
-  };
 
-  const handleMarkAsPaid = (invoice: Invoice) => {
-    setInvoiceToPay(invoice);
-    setConfirmPayOpen(true);
-  };
+
+
+
+  const handleDownload = async (invoice: Invoice) => {
+    try {
+      const blob = await downloadInvoicePdf.mutateAsync(invoice.id);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `facture_${invoice.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('PDF téléchargé');
+    } catch (e) {
+      // toast handled in hook onError; keep here for extra safety
+      console.error(e);
+    }
+  }
 
   // Filtrage par recherche avancée (tous les mots doivent être présents dans au moins un champ)
   const filteredInvoices = invoices.filter(inv => {
@@ -129,21 +137,19 @@ export const InvoiceManagement: React.FC = () => {
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button size="icon" variant="outline" disabled={invoice.paid}>
+                        <Button size="icon" variant="outline">
                           <MoreHorizontal className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={e => { e.stopPropagation(); handleEdit(invoice); }} disabled={invoice.paid}>
-                          Modifier
+                        <DropdownMenuItem onClick={e => { e.stopPropagation(); setSelectedInvoiceDetail(invoice); setDetailOpen(true); }}>
+                          <Eye className="w-4 h-4" /> Voir les détails
                         </DropdownMenuItem>
-                        {!invoice.paid && (
-                          <DropdownMenuItem onClick={e => { e.stopPropagation(); handleMarkAsPaid(invoice); }}>
-                            Marquer comme payée
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem variant="destructive" onClick={e => { e.stopPropagation(); handleDelete(invoice); }} disabled={invoice.paid}>
-                          Supprimer
+                        <DropdownMenuItem onClick={e => { e.stopPropagation(); handleDownload(invoice); }}>
+                          <Download className="w-4 h-4" /> Télécharger le PDF
+                        </DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" onClick={e => { e.stopPropagation(); setInvoiceToDelete(invoice); setConfirmDeleteOpen(true); }}>
+                          <Trash2 className="w-4 h-4" /> Supprimer
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -215,7 +221,7 @@ export const InvoiceManagement: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <InvoiceDetailModal invoice={selectedInvoiceDetail} open={detailOpen} onOpenChange={setDetailOpen} />
+      <InvoiceDetailModal invoice={selectedInvoiceDetail} open={detailOpen} onOpenChange={setDetailOpen} onDownload={handleDownload} />
     </Card>
   );
 }; 

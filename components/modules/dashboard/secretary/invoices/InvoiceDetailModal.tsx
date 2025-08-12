@@ -12,9 +12,10 @@ interface InvoiceDetailModalProps {
   invoice: Invoice | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDownload?: (invoice: Invoice) => void;
 }
 
-export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open, onOpenChange }) => {
+export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open, onOpenChange, onDownload }) => {
   const [issuedAt, setIssuedAt] = useState('');
   const [datePaid, setDatePaid] = useState('');
 
@@ -28,7 +29,7 @@ export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open,
   if (!invoice) return null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden">
+      <DialogContent className="max-w-lg p-0 overflow-hidden" showCloseButton={false}>
         <div className="relative bg-gradient-to-r from-blue-600 to-blue-400 px-6 py-4 flex items-center justify-between">
           <DialogHeader className="p-0">
             <DialogTitle className="text-white text-lg font-bold flex items-center gap-2">
@@ -72,8 +73,16 @@ export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open,
             </div>
           </div>
         </div>
-        <DialogFooter className="bg-muted px-6 py-3 flex justify-end">
+        <DialogFooter className="bg-muted px-6 py-3 flex justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="font-semibold">Fermer</Button>
+          {onDownload && (
+            <Button
+              variant="default"
+              onClick={() => onDownload(invoice)}
+            >
+              Télécharger le PDF
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

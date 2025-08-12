@@ -44,5 +44,15 @@ export const invoiceService = {
   getPaid: async () => {
     const response = await apiClient.get<Invoice[]>(`${BASE_URL}/paid`)
     return response.data
+  },
+  // NEW: download invoice PDF
+  downloadPdf: async (id: Invoice['id']) => {
+    const response = await apiClient.get(`${BASE_URL}/${id}/pdf`, {
+      responseType: 'blob',
+      headers: {
+        Accept: 'application/pdf',
+      },
+    })
+    return response.data as Blob
   }
 }
