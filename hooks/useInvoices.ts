@@ -87,13 +87,13 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [InvoicesCacheKeys.Invoices],
-      }),
-        queryClient.invalidateQueries({
-          queryKey: [InvoicesCacheKeys.Paid]
-        }),
-        queryClient.invalidateQueries({
-          queryKey: [InvoicesCacheKeys.Unpaid]
-        })
+      });
+      queryClient.invalidateQueries({
+        queryKey: [InvoicesCacheKeys.Paid]
+      });
+      queryClient.invalidateQueries({
+        queryKey: [InvoicesCacheKeys.Unpaid]
+      });
     }
   })
 
@@ -103,12 +103,23 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
     enabled: !!invoiceId,
   })
 
+  // NEW: download pdf mutation
+  const downloadInvoicePdf = useMutation({
+    mutationFn: (id: Invoice['id']) => invoiceService.downloadPdf(id),
+    onError: (error: ApiError) => {
+      toast.error("Erreur", {
+        description: error.response?.data?.message ?? "Impossible de télécharger le PDF",
+      })
+    },
+  })
+
   return {
     getInvoice,
     createInvoice,
     updateInvoice,
     deleteInvoice,
     payInvoice,
+    downloadInvoicePdf,
   }
 }
 
