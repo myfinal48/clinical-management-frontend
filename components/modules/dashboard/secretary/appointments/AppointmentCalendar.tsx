@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Calendar, Clock, User, MapPin, Filter } from "lucide-react"
+import { Calendar, User, MapPin, Filter } from "lucide-react"
 
 import { AppointmentForm } from "./AppointmentForm"
 import { AppointmentDetails } from "./AppointmentDetails"
@@ -32,14 +32,6 @@ function renderEventContent(eventInfo: EventContentArg) {
   return (
     <div className="p-1 text-xs">
       <div className="font-medium truncate">{eventInfo.event.extendedProps.patientName}</div>
-      <div className="flex items-center gap-1 text-xs opacity-90">
-        <Clock className="h-3 w-3" />
-        {eventInfo.timeText}
-      </div>
-      <div className="flex items-center gap-1 text-xs opacity-90">
-        <MapPin className="h-3 w-3" />
-        {eventInfo.event.extendedProps.room}
-      </div>
     </div>
   )
 }
@@ -83,20 +75,26 @@ export function AppointmentCalendar() {
   ], [])
   const statusColors = useMemo(() => ({
     SCHEDULED: { bg: "#3b82f6", border: "#2563eb", text: "#ffffff" },
-    COMPLETED: { bg: "#10b981", border: "#059669", text: "#ffffff" },
+    CONFIRMED: { bg: "#0ea5e9", border: "#0284c7", text: "#ffffff" },
     CANCELLED: { bg: "#ef4444", border: "#dc2626", text: "#ffffff" },
+    IN_PROGRESS: { bg: "#f97316", border: "#ea580c", text: "#ffffff" },
+    COMPLETED: { bg: "#10b981", border: "#059669", text: "#ffffff" },
+    NO_SHOW: { bg: "#6b7280", border: "#4b5563", text: "#ffffff" },
+    BILLED: { bg: "#22c55e", border: "#16a34a", text: "#ffffff" },
     LATE_CANCELLED: { bg: "#f59e0b", border: "#d97706", text: "#ffffff" },
     CLINIC_CANCELLED: { bg: "#8b5cf6", border: "#7c3aed", text: "#ffffff" },
-    NO_SHOW: { bg: "#6b7280", border: "#4b5563", text: "#ffffff" },
   } as const), [])
 
   const statusLabels = {
     SCHEDULED: "Programmé",
-    COMPLETED: "Terminé",
+    CONFIRMED: "Confirmé",
     CANCELLED: "Annulé",
+    IN_PROGRESS: "En cours",
+    COMPLETED: "Terminé",
+    NO_SHOW: "Absent",
+    BILLED: "Facturé",
     LATE_CANCELLED: "Annulé tardivement",
     CLINIC_CANCELLED: "Annulé par la clinique",
-    NO_SHOW: "Absent",
   } as const
 
   
@@ -112,16 +110,22 @@ export function AppointmentCalendar() {
     [doctors, doctorsLoading]
   )
 
-  const calendarEvents: CalendarEvent[] = useMemo(() =>
-    (appointments?.filter(a =>
-      (!statusFilter || a.status === statusFilter) &&
-      (!selectedDoctor || a.doctorId === selectedDoctor) &&
-      (!selectedRoom || a.room === selectedRoom) &&
-      (
-        !selectedDate ||
-        (new Date(a.dateTime).toDateString() === new Date(selectedDate).toDateString())
-      )
-    ) || []).map((appointment) => {
+  const calendarEvents: CalendarEvent[] = useMemo(() => {
+    console.log('Appointments data:', appointments)
+    console.log('Status filter:', statusFilter)
+    const filtered = appointments?.filter(a => {
+      const statusMatch = !statusFilter || a.status === statusFilter
+      console.log(`Appointment ${a.id}: status=${a.status}, statusFilter=${statusFilter}, match=${statusMatch}`)
+      return statusMatch &&
+        (!selectedDoctor || a.doctorId.toString() === selectedDoctor) &&
+        (!selectedRoom || a.room === selectedRoom) &&
+        (
+          !selectedDate ||
+          (new Date(a.dateTime).toDateString() === new Date(selectedDate).toDateString())
+        )
+    }) || []
+    console.log('Filtered appointments:', filtered)
+    return filtered.map((appointment) => {
       const startDate = new Date(appointment.dateTime)
       const endDate = new Date(startDate.getTime() + 30 * 60000) 
       const colors = statusColors[appointment.status] || statusColors.SCHEDULED
@@ -143,9 +147,8 @@ export function AppointmentCalendar() {
           status: appointment.status,
         },
       }
-    }) || [],
-    [appointments, statusColors, getDoctorName, statusFilter, selectedDoctor, selectedRoom, selectedDate]
-  )
+    }) || []
+  }, [appointments, statusColors, getDoctorName, statusFilter, selectedDoctor, selectedRoom, selectedDate])
 
   const handleDateSelect = useCallback((selectInfo: DateSelectArg) => {
     setSelectedSlot({
@@ -215,6 +218,7 @@ export function AppointmentCalendar() {
     setSelectedDoctor("")
     setSelectedRoom("")
     setSelectedDate(null)
+    setStatusFilter(undefined)
   }, [])
 
   const selectedDoctorName = useMemo(() => {
@@ -318,7 +322,7 @@ export function AppointmentCalendar() {
                   ))}
                 </SelectContent>
               </Select>
-              {(selectedDoctor || selectedRoom) && (
+              {(selectedDoctor || selectedRoom || statusFilter) && (
                 <Button variant="outline" size="sm" onClick={resetFilters}>
                   Réinitialiser
                 </Button>
