@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Plus, MoreHorizontal, Download, Eye, Trash2 } from 'lucide-react';
+import { Plus, MoreHorizontal, Download, Eye, Trash2, Pencil, CheckCircle } from 'lucide-react';
 import { Invoice } from '@/types/invoice';
 import { InvoiceForm } from './InvoiceForm';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -25,7 +25,7 @@ export const InvoiceManagement: React.FC = () => {
   const [openForm, setOpenForm] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [confirmPayOpen, setConfirmPayOpen] = useState(false);
-  const [invoiceToPay] = useState<Invoice | null>(null);
+  const [invoiceToPay, setInvoiceToPay] = useState<Invoice | null>(null);
   const { payInvoice, deleteInvoice, downloadInvoicePdf } = useInvoice({ invoiceId: invoiceToPay?.id });
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [invoiceToDelete, setInvoiceToDelete] = useState<Invoice | null>(null);
@@ -40,16 +40,10 @@ export const InvoiceManagement: React.FC = () => {
 
   const totalPaid = typeof getTotalPaid.data === 'number' ? getTotalPaid.data : 0;
 
-
-
   const handleCreate = () => {
     setSelectedInvoice(null);
     setOpenForm(true);
   };
-
-
-
-
 
   const handleDownload = async (invoice: Invoice) => {
     try {
@@ -145,10 +139,16 @@ export const InvoiceManagement: React.FC = () => {
                         <DropdownMenuItem onClick={e => { e.stopPropagation(); setSelectedInvoiceDetail(invoice); setDetailOpen(true); }}>
                           <Eye className="w-4 h-4" /> Voir les détails
                         </DropdownMenuItem>
+                        <DropdownMenuItem onClick={e => { e.stopPropagation(); setSelectedInvoice(invoice); setOpenForm(true); }} disabled={invoice.paid}>
+                          <Pencil className="w-4 h-4" /> Modifier
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={e => { e.stopPropagation(); handleDownload(invoice); }}>
                           <Download className="w-4 h-4" /> Télécharger le PDF
                         </DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" onClick={e => { e.stopPropagation(); setInvoiceToDelete(invoice); setConfirmDeleteOpen(true); }}>
+                        <DropdownMenuItem onClick={e => { e.stopPropagation(); setInvoiceToPay(invoice); setConfirmPayOpen(true); }} disabled={invoice.paid}>
+                          <CheckCircle className="w-4 h-4" /> Marquer comme payée
+                        </DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" onClick={e => { e.stopPropagation(); if (!invoice.paid) { setInvoiceToDelete(invoice); setConfirmDeleteOpen(true); } }} disabled={invoice.paid}>
                           <Trash2 className="w-4 h-4" /> Supprimer
                         </DropdownMenuItem>
                       </DropdownMenuContent>
