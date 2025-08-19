@@ -55,7 +55,6 @@ export function PatientManagement() {
     }
   };
 
-  // Optimisation du filtrage avec useMemo
   const filteredPatients = useMemo(() => {
     if (!getPatients.data) return [];
     

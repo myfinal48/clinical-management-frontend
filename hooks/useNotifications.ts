@@ -17,7 +17,7 @@ export const useUnreadCount = (userId: number) => {
     queryKey: [NotificationsCacheKeys.Notifications, NotificationsCacheKeys.UnreadCount, userId],
     queryFn: () => notificationService.getUnreadCount(userId),
     enabled: !!userId,
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: 30000, 
   });
 };
 

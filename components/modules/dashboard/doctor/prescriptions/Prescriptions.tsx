@@ -12,16 +12,13 @@ export function Prescriptions() {
   const [searchQuery, setSearchQuery] = useState("")
   const [showCreateDialog, setShowCreateDialog] = useState(false)
   
-  // Récupération des données depuis l'API
   const { data: prescriptions, isLoading: prescriptionsLoading, error: prescriptionsError, refetch: refetchPrescriptions } = usePrescriptions()
   const { getPatients } = usePatients()
   const { getStaff } = useStaff({ role: 'DOCTOR' })
 
-  // Extraction des données et états
   const {data : patients, isLoading: patientsLoading, error: patientsError} = getPatients
   const {data : doctors, isLoading: doctorsLoading, error: doctorsError} = getStaff
 
-  // États de chargement et d'erreur combinés
   const isLoading = prescriptionsLoading ?? patientsLoading ?? doctorsLoading
   const error = prescriptionsError ?? patientsError ?? doctorsError
 
@@ -66,7 +63,6 @@ export function Prescriptions() {
       />
       <PrescriptionsGrid prescriptions={filteredPrescriptions} patients={patients ?? []} doctors={doctors ?? []} />
 
-      {/* Floating Add Button */}
       <div className="fixed bottom-6 right-6 z-50">
         <Button
           onClick={() => setShowCreateDialog(true)}

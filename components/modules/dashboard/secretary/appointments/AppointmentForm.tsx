@@ -79,7 +79,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   const createAppointment = useCreateAppointment()
   const updateAppointment = useUpdateAppointment()
 
-  // Récupérer les médecins depuis l'API
   const { getStaff } = useStaff({ role: 'DOCTOR' })
   const { data: doctors, isLoading: doctorsLoading } = getStaff
 
@@ -97,7 +96,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   const watchedDoctor = form.watch("doctorId")
   const watchedDateTime = form.watch("dateTime")
 
-  // Hooks pour les créneaux alternatifs et vérification des conflits
   const { data: alternativeSlots } = useAlternativeSlots(watchedDoctor, watchedDateTime)
   const { data: conflictData } = useTimeSlotConflict(watchedDoctor, watchedDateTime, appointment?.id)
 
@@ -105,7 +103,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   const patients = getPatients.data || []
   const [patientSearch, setPatientSearch] = useState("")
 
-  // Initialiser avec le créneau sélectionné depuis le calendrier
   useEffect(() => {
     if (selectedSlot && !appointment) {
       const date = selectedSlot.start
@@ -116,7 +113,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
     }
   }, [selectedSlot, appointment, form])
 
-  // Initialiser avec les données du rendez-vous existant
   useEffect(() => {
     if (appointment) {
       const date = new Date(appointment.dateTime)
@@ -126,17 +122,15 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   }, [appointment])
 
   const handleSubmit = async (data: AppointmentFormData): Promise<void> => {
-    // Vérifier les conflits avant la soumission
     if (conflictData?.hasConflict && !checkConflicts) {
       setCheckConflicts(true)
       return
     }
 
     try {
-      // Préparer les données pour l'API
       const apiData = {
         ...data,
-        doctorId: data.doctorId, // L'API attend doctorId
+        doctorId: data.doctorId,
       }
 
       if (appointment) {
@@ -146,7 +140,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
       }
       onSuccess?.()
     } catch (error: unknown) {
-      // Error handling is done in the hooks
       console.error("Form submission error:", error)
     }
   }
@@ -159,7 +152,7 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
       form.setValue("dateTime", dateTime.toISOString())
       setSelectedDate(date)
       setSelectedTime(time)
-      setCheckConflicts(false) // Reset conflict check
+      setCheckConflicts(false) 
     }
   }
 
@@ -186,7 +179,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {/* Notification de conflit */}
         {conflictData?.hasConflict && checkConflicts && (
           <div className="mb-6">
             <ConflictNotification conflict={conflictData} onClose={() => setCheckConflicts(false)} />
@@ -202,7 +194,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-            {/* Patient avec autocomplétion */}
             <FormField
               name="patientId"
               render={({ field }) => (
@@ -246,7 +237,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               )}
             />
 
-            {/* Date et Heure */}
             <FormField
               name="dateTime"
               render={() => (
@@ -315,7 +305,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               )}
             />
 
-            {/* Médecin */}
             <FormField
               name="doctorId"
               render={({ field }) => (
@@ -352,7 +341,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               )}
             />
 
-            {/* Salle */}
             <FormField
               name="room"
               render={({ field }) => (
@@ -380,7 +368,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               )}
             />
 
-            {/* Motif */}
             <FormField
               name="reason"
               render={({ field }) => (
@@ -402,7 +389,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               )}
             />
 
-            {/* Créneaux alternatifs */}
             {alternativeSlots && alternativeSlots.length > 0 && (
               <div className="space-y-2">
                 <Button type="button" variant="outline" onClick={() => setShowAlternatives(!showAlternatives)}>
@@ -429,7 +415,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               </div>
             )}
 
-            {/* Actions */}
             <div className="flex justify-end gap-4">
               <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
                 Annuler

@@ -42,7 +42,6 @@ interface HospitalInfoFormProps {
   mode: "create" | "edit"
 }
 
-// Enum pour les types de fichiers autorisés
 export enum AllowedFileType {
   JPEG = "image/jpeg",
   JPG = "image/jpg",
@@ -57,7 +56,7 @@ const ALLOWED_FILE_TYPES = [
   AllowedFileType.SVG,
 ]
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024 
 
 export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: HospitalInfoFormProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -80,13 +79,11 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
     const file = event.target.files?.[0]
     if (!file) return
 
-    // Validate file type
     if (!ALLOWED_FILE_TYPES.includes(file.type as AllowedFileType)) {
       toast.error("Format de fichier non autorisé. Utilisez JPG, PNG ou SVG.")
       return
     }
 
-    // Validate file size
     if (file.size > MAX_FILE_SIZE) {
       toast.error("Le fichier est trop volumineux. Taille maximale: 5MB.")
       return
@@ -94,7 +91,6 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
 
     setSelectedFile(file)
 
-    // Create preview URL
     const url = URL.createObjectURL(file)
     setPreviewUrl(url)
   }
@@ -130,7 +126,6 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
 
   const isLoading = createHospitalInfo.isPending ?? updateHospitalInfo.isPending
 
-  // Get current logo URL for edit mode
   const currentLogoUrl = hospitalInfo?.logoPath ? hospitalService.getLogoUrl(hospitalInfo.logoPath) : ""
 
   return (
@@ -149,7 +144,6 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Basic Information */}
             <div className="space-y-4">
               <FormField
                 control={form.control}
@@ -210,14 +204,12 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
               </div>
             </div>
 
-            {/* Logo Upload */}
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium">Logo de l{"'"}hôpital</label>
                 <p className="text-xs text-muted-foreground">Formats acceptés: JPG, PNG, SVG. Taille maximale: 5MB.</p>
               </div>
 
-              {/* Current Logo (Edit Mode) */}
               {mode === "edit" && currentLogoUrl && !previewUrl && (
                 <Card>
                   <CardContent className="p-4">
@@ -242,7 +234,6 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
                 </Card>
               )}    
 
-              {/* File Preview */}
               {previewUrl && (
                 <Card>
                   <CardContent className="p-4">
@@ -270,7 +261,6 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
                 </Card>
               )}
 
-              {/* File Upload Button */}
               <div>
                 <input
                   ref={fileInputRef}

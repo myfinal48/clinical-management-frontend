@@ -90,7 +90,6 @@ export function UserCard({ user }: UserCardProps) {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {/* User Info */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium">
               <UserCheck className="h-4 w-4 text-muted-foreground" />
@@ -108,7 +107,6 @@ export function UserCard({ user }: UserCardProps) {
 
           <Separator />
 
-          {/* Contact Info */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium">
               <Mail className="h-4 w-4 text-muted-foreground" />
@@ -121,7 +119,6 @@ export function UserCard({ user }: UserCardProps) {
 
           <Separator />
 
-          {/* Role Info */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-medium">
               <UserIcon className="h-4 w-4 text-muted-foreground" />

@@ -14,7 +14,6 @@ import { Invoice } from '@/types/invoice';
 import { Receipt } from 'lucide-react';
 import { InvoiceDetailModal } from './InvoiceDetailModal';
 
-// Enum pour les types de tabs
 enum InvoiceTabType {
   ALL = 'all',
   UNPAID = 'unpaid',
@@ -33,7 +32,6 @@ export const AdminInvoiceManagement: React.FC = () => {
   else if (tab === InvoiceTabType.UNPAID) invoices = getUnpaidInvoices.data || [];
   else if (tab === InvoiceTabType.PAID) invoices = getPaidInvoices.data || [];
 
-  // Filtrage par recherche avancée (tous les mots doivent être présents dans au moins un champ)
   const filteredInvoices = invoices.filter(inv => {
     const searchWords = search.toLowerCase().split(/\s+/).filter(Boolean);
     const fields = [
@@ -45,7 +43,6 @@ export const AdminInvoiceManagement: React.FC = () => {
     return searchWords.every(word => fields.some(field => field.includes(word)));
   });
 
-  // Préparation des données pour le graphique (paiements par jour)
   const chartData = useMemo(() => {
     const paidInvoices = getPaidInvoices.data || [];
     const map = new Map();

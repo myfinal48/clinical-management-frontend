@@ -24,7 +24,6 @@ export const navigationConfig: NavigationItem[] = [
     icon: LayoutDashboard,
     roles: [UserRoles.ADMIN, UserRoles.DOCTOR, UserRoles.SECRETARY],
   },
-  // Admin
   {
     title: "Rendez-vous",
     href: "/dashboard/appointments",
@@ -49,7 +48,6 @@ export const navigationConfig: NavigationItem[] = [
     icon: Users,
     roles: [UserRoles.ADMIN],
   },
-  // Doctor
   {
     title: "Rendez-vous",
     href: "/dashboard/appointments",
@@ -68,7 +66,6 @@ export const navigationConfig: NavigationItem[] = [
     icon: MessageCircle,
     roles: [UserRoles.DOCTOR],
   },
-  // Secretary
   {
     title: "Rendez-vous",
     href: "/dashboard/appointments",

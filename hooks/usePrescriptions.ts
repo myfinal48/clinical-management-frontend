@@ -10,7 +10,7 @@ export function usePrescriptions() {
   return useQuery({
     queryKey: [PrescriptionsCacheKeys.Prescriptions],
     queryFn: prescriptionsService.getAllPrescriptions,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
   })
 }
 
@@ -72,7 +72,6 @@ export function useGeneratePrescriptionPdf() {
   return useMutation({
     mutationFn: (id: number) => prescriptionsService.generatePrescriptionPdf(id),
     onSuccess: (blob, id) => {
-      // Create download link
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement("a")
       link.href = url

@@ -54,7 +54,6 @@ export function PrescriptionDetailsDialog({ open, onOpenChange, prescription }: 
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Header Info */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -67,7 +66,6 @@ export function PrescriptionDetailsDialog({ open, onOpenChange, prescription }: 
 
           <Separator />
 
-          {/* Patient Information */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <User className="h-5 w-5 text-muted-foreground" />
@@ -93,7 +91,6 @@ export function PrescriptionDetailsDialog({ open, onOpenChange, prescription }: 
 
           <Separator />
 
-          {/* Doctor Information */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <Stethoscope className="h-5 w-5 text-muted-foreground" />
@@ -108,7 +105,6 @@ export function PrescriptionDetailsDialog({ open, onOpenChange, prescription }: 
 
           <Separator />
 
-          {/* Medical Content */}
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Contenu médical</h3>
 
