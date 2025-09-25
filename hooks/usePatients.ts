@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { patientService } from '@/services/patientService';
 import { PatientsCacheKeys } from "@/lib/const";
-import { Patient } from "@/types/patient";
-import { PatientRequestData } from '../types/patient';
+import { Patient, PatientRequestData } from '@/types/patient';
 import { queryClient } from "@/providers";
 import { toast } from "sonner";
 import { ApiError } from "@/types";
@@ -10,7 +9,8 @@ import { ApiError } from "@/types";
 export const usePatients = () => {
   const getPatients = useQuery({
     queryKey: [PatientsCacheKeys.Patients],
-    queryFn: () => patientService.getAll()
+    queryFn: () => patientService.getAll(),
+    staleTime: 5 * 60 * 1000,
   })
   return {
     getPatients
@@ -55,18 +55,17 @@ export const usePatient = ({ patientId }: { patientId?: Patient['id'] }) => {
         queryKey: [PatientsCacheKeys.Patients]
       })
   })
-
   const getUser = useQuery({
     queryKey: [PatientsCacheKeys.Patients, patientId],
-    queryFn: () =>
-      patientService.getById(patientId as Patient['id']),
-    enabled: !!patientId
+    queryFn: () => patientService.getById(patientId as Patient['id']),
+    enabled: !!patientId,
+    staleTime: 5 * 60 * 1000,
   })
 
   return {
     getUser,
     deletePatient,
     updatePatient,
-    createPatient
+    createPatient,
   }
 }

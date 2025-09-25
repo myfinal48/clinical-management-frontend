@@ -157,5 +157,6 @@ export function useTodayAppointments() {
   return useQuery({
     queryKey: ["appointments", "today", today],
     queryFn: () => appointmentService.getFiltered({ date: today }),
+    staleTime: 60 * 1000,
   })
 }

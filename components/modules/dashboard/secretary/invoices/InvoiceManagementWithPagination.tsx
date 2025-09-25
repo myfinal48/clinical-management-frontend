@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState } from 'react';
-import { useInvoices } from '@/hooks/useInvoices';
+import React, { useMemo, useState } from 'react';
+import { useInvoices, useInvoice } from '@/hooks/useInvoices';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -13,11 +13,11 @@ import { Invoice } from '@/types/invoice';
 import { InvoiceForm } from './InvoiceForm';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { useInvoice } from '@/hooks/useInvoices';
 import { SubmitButton } from '@/components/global/submit-button';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { InvoiceDetailModal } from './InvoiceDetailModal';
+import { PaginationControls } from '@/components/global/pagination-controls';
 
 export const InvoiceManagement: React.FC = () => {
   const { getInvoices, getUnpaidInvoices, getPaidInvoices, getTotalPaid } = useInvoices({});
@@ -58,7 +58,6 @@ export const InvoiceManagement: React.FC = () => {
       window.URL.revokeObjectURL(url);
       toast.success('PDF téléchargé');
     } catch (e) {
-      // toast handled in hook onError; keep here for extra safety
       console.error(e);
     }
   }
@@ -74,6 +73,16 @@ export const InvoiceManagement: React.FC = () => {
     return searchWords.every(word => fields.some(field => field.includes(word)));
   });
 
+  // Pagination
+  const [page, setPage] = useState(0);
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
+  const pagedInvoices = useMemo(() => {
+    const start = page * pageSize;
+    const end = start + pageSize;
+    return filteredInvoices.slice(start, end);
+  }, [filteredInvoices, page, pageSize]);
+
   return (
     <Card className="p-6 w-full max-w-5xl mx-auto mt-8">
       <div className="flex items-center justify-between mb-6">
@@ -86,11 +95,11 @@ export const InvoiceManagement: React.FC = () => {
         <Input
           placeholder="Rechercher une facture (patient, description, montant...)"
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={e => { setSearch(e.target.value); setPage(0); }}
           className="max-w-xs bg-white border border-gray-300 text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
         />
       </div>
-      <Tabs value={tab} onValueChange={(v) => setTab(v as 'all' | 'unpaid' | 'paid')}>
+      <Tabs value={tab} onValueChange={(v) => { setTab(v as 'all' | 'unpaid' | 'paid'); setPage(0); }}>
         <TabsList>
           <TabsTrigger value="all">Toutes</TabsTrigger>
           <TabsTrigger value="unpaid">Impayées</TabsTrigger>
@@ -118,7 +127,7 @@ export const InvoiceManagement: React.FC = () => {
                   <TableCell colSpan={6} className="text-center text-muted-foreground">Aucune facture</TableCell>
                 </TableRow>
               )}
-              {filteredInvoices.map(invoice => (
+              {pagedInvoices.map(invoice => (
                 <TableRow key={invoice.id} className="cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => { setSelectedInvoiceDetail(invoice); setDetailOpen(true); }}>
                   <TableCell>{invoice.patient.firstName} {invoice.patient.lastName}</TableCell>
                   <TableCell>{invoice.amount} FCFA</TableCell>
@@ -157,6 +166,15 @@ export const InvoiceManagement: React.FC = () => {
               ))}
             </TableBody>
           </Table>
+          {filteredInvoices.length > 0 && (
+            <div className="mt-4 flex items-center justify-end">
+              <PaginationControls
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={(p: number) => setPage(Math.min(Math.max(0, p), totalPages - 1))}
+              />
+            </div>
+          )}
         </TabsContent>
       </Tabs>
       <InvoiceForm open={openForm} onOpenChange={setOpenForm} invoice={selectedInvoice} />
@@ -223,4 +241,4 @@ export const InvoiceManagement: React.FC = () => {
       <InvoiceDetailModal invoice={selectedInvoiceDetail} open={detailOpen} onOpenChange={setDetailOpen} onDownload={handleDownload} />
     </Card>
   );
-}; 
+};

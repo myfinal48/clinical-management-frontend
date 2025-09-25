@@ -1,15 +1,14 @@
 "use client"
-
 import { useMemo, useState } from "react"
 import { useAllAppointments } from "@/hooks/useAppointments"
 import { AppointmentsTable } from "@/components/modules/dashboard/secretary/appointments/AppointmentsTable"
-import { AppointmentStatus, AppointmentStatusLabels } from "@/types/appointment"
 import { EmptyState } from "@/components/global/empty-state"
-import { LoadingContent } from "@/components/global/loading-content"
+import { AppointmentsLoading } from "@/components/modules/dashboard/secretary/appointments/AppointmentsLoading"
 import { Calendar, Search } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { AppointmentStatus, AppointmentStatusLabels } from "@/types/appointment"
 
 export function AdminAppointments() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -22,13 +21,11 @@ export function AdminAppointments() {
     return all.filter((a) => a.status === (statusFilter as unknown as string))
   }, [appointments, statusFilter])
 
-  if (isLoading) return <LoadingContent />
-
   return (
     <div className="space-y-8 gap-4">
       <h1 className="text-2xl font-bold mb-4 space-y-4">Tous les rendez-vous</h1>
 
-      <Card className="mb-2">
+      <Card>
         <CardContent className="pt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative max-w-sm w-full">
@@ -65,7 +62,9 @@ export function AdminAppointments() {
         </CardContent>
       </Card>
 
-      {filteredByStatus.length > 0 ? (
+      {isLoading ? (
+        <AppointmentsLoading />
+      ) : filteredByStatus.length > 0 ? (
         <AppointmentsTable
           appointments={filteredByStatus}
           readOnly

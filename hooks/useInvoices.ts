@@ -11,27 +11,32 @@ export const useInvoices = ({ patientId }: { patientId?: Patient['id'] }) => {
   const getInvoices = useQuery({
     queryKey: [InvoicesCacheKeys.Invoices],
     queryFn: () => invoiceService.getAll(),
+    staleTime: 5 * 60 * 1000,
   })
 
   const getUnpaidInvoices = useQuery({
     queryKey: [InvoicesCacheKeys.Invoices, InvoicesCacheKeys.Unpaid],
     queryFn: () => invoiceService.getUnpaid(),
+    staleTime: 5 * 60 * 1000,
   })
 
   const getPaidInvoices = useQuery({
     queryKey: [InvoicesCacheKeys.Invoices, InvoicesCacheKeys.Paid],
     queryFn: () => invoiceService.getPaid(),
+    staleTime: 5 * 60 * 1000,
   })
 
   const getTotalPaid = useQuery({
     queryKey: [InvoicesCacheKeys.Invoices, InvoicesCacheKeys.TotalPaid],
     queryFn: () => invoiceService.getTotalPaid(),
+    staleTime: 5 * 60 * 1000,
   })
 
   const getByPatient = useQuery({
     queryKey: [InvoicesCacheKeys.Invoices, patientId],
     queryFn: () => invoiceService.getByPatient(patientId as Patient['id']),
     enabled: !!patientId,
+    staleTime: 5 * 60 * 1000,
   });
 
   return {
@@ -103,7 +108,6 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
     enabled: !!invoiceId,
   })
 
-  // NEW: download pdf mutation
   const downloadInvoicePdf = useMutation({
     mutationFn: (id: Invoice['id']) => invoiceService.downloadPdf(id),
     onError: (error: ApiError) => {

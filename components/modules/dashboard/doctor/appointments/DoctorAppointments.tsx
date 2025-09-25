@@ -5,7 +5,7 @@ import { useFilteredAppointments } from "@/hooks/useAppointments"
 import { useUserStore } from "@/stores/userStore"
 import { AppointmentsTable } from "@/components/modules/dashboard/secretary/appointments/AppointmentsTable"
 import { EmptyState } from "@/components/global/empty-state"
-import { LoadingContent } from "@/components/global/loading-content"
+import { AppointmentsLoading } from "@/components/modules/dashboard/secretary/appointments/AppointmentsLoading"
 import { Calendar, Search } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -16,7 +16,7 @@ export function DoctorAppointments() {
 
   const { data: appointments, isLoading, error } = useFilteredAppointments({ doctor: user?.id?.toString() })
 
-  if (isLoading) return <LoadingContent />
+  if (isLoading) return <AppointmentsLoading />
 
   if (error) {
     return (

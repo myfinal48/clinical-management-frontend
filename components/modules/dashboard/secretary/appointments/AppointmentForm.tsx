@@ -18,6 +18,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
+import { SearchableSelect, type OptionItem } from "@/components/global/searchable-select"
+import { toast } from "sonner"
 
 import { ConflictNotification } from "@/components/modules/dashboard/secretary/appointments/ConflictNotification"
 import {
@@ -140,6 +142,9 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
       onSuccess?.()
     } catch (error: unknown) {
       console.error("Form submission error:", error)
+      toast.error("Échec de l'enregistrement du rendez-vous", {
+        description: error instanceof Error ? error.message : "Une erreur inattendue est survenue. Veuillez réessayer."
+      })
     }
   }
 
@@ -195,36 +200,31 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
             <FormField
               name="patientId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <User className="h-4 w-4" />
-                    Patient
-                  </FormLabel>
-                  <Select
-                    onValueChange={(v) => field.onChange(Number(v))}
-                    defaultValue={field.value ? String(field.value) : undefined}
-                  >
+              render={({ field }) => {
+                const options: OptionItem[] = patients.map(p => ({
+                  value: String(p.id),
+                  label: `${p.firstName} ${p.lastName}`
+                }))
+                return (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      Patient
+                    </FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner un patient" />
-                      </SelectTrigger>
+                      <SearchableSelect
+                        value={field.value ? String(field.value) : undefined}
+                        onChange={(v) => field.onChange(Number(v))}
+                        options={options}
+                        placeholder={getPatients.isLoading ? "Chargement..." : "Sélectionner un patient"}
+                        loading={getPatients.isLoading}
+                        emptyText="Aucun patient trouvé"
+                      />
                     </FormControl>
-                    <SelectContent>
-                      {patients && patients.length > 0 ? (
-                        patients.map((p) => (
-                          <SelectItem key={p.id} value={String(p.id)}>
-                            {p.firstName} {p.lastName} (ID: {p.id})
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="p-2 text-sm text-muted-foreground">Aucun patient disponible</div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
 
             <FormField
@@ -297,38 +297,31 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
 
             <FormField
               name="doctorId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-2">
-                    <User className="h-4 w-4" />
-                    Médecin
-                  </FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+              render={({ field }) => {
+                const options: OptionItem[] = (doctors || []).map(d => ({
+                  value: d.id.toString(),
+                  label: `${d.firstName} ${d.lastName}`
+                }))
+                return (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      Médecin
+                    </FormLabel>
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={doctorsLoading ? "Chargement..." : "Sélectionner un médecin"} />
-                      </SelectTrigger>
+                      <SearchableSelect
+                        value={field.value || undefined}
+                        onChange={field.onChange}
+                        options={options}
+                        placeholder={doctorsLoading ? "Chargement..." : "Sélectionner un médecin"}
+                        loading={doctorsLoading}
+                        emptyText="Aucun médecin trouvé"
+                      />
                     </FormControl>
-                    <SelectContent>
-                      {doctors && doctors.length > 0 ? (
-                        doctors.map((doctor) => (
-                          <SelectItem key={doctor.id} value={doctor.id.toString()}>
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4" />
-                              {doctor.firstName} {doctor.lastName}
-                            </div>
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="p-2 text-sm text-muted-foreground">
-                          {doctorsLoading ? "Chargement des médecins..." : "Aucun médecin disponible"}
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
 
             <FormField
