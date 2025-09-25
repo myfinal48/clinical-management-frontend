@@ -3,14 +3,18 @@ import { Input } from "@/components/ui/input"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { UserNav } from "@/components/layout"
 import type { AuthSession } from "@/types/next-auth"
-import {ModeToggle, Logo} from "@/components/global";
+import { ModeToggle, Logo } from "@/components/global";
 import { NotificationButton } from "@/components/modules/notifications";
+import { ChatButton } from "@/components/chat"
 
 interface NavbarProps {
     session: AuthSession
 }
 
 export function Navbar({ session }: Readonly<NavbarProps>) {
+    const userRole = session?.user?.role;
+    const showChatButton = userRole === 'DOCTOR' || userRole === 'SECRETARY';
+
     return (
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
             <SidebarTrigger className="-ml-1" />
@@ -23,6 +27,9 @@ export function Navbar({ session }: Readonly<NavbarProps>) {
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
+                    {showChatButton && (
+                        <ChatButton variant="icon" size="md" />
+                    )}
                     <NotificationButton />
                     <ModeToggle />
                     <UserNav session={session} />
