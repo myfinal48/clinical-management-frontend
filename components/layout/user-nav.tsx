@@ -4,14 +4,11 @@ import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
     DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { LogoutButton } from "@/components/global/logout-button"
-import { User, Settings, HelpCircle } from "lucide-react"
 import type { AuthSession } from "@/types/next-auth"
 
 interface UserNavProps {
@@ -23,8 +20,22 @@ export function UserNav({ session }: Readonly<UserNavProps>) {
 
     if (!user) return null
 
+    const toTitleCase = (s: string) =>
+        s
+            .split(/[\s._-]+/)
+            .filter(Boolean)
+            .map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+            .join(" ")
+
+    const fullName = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()
+    const emailLocal = (user.email ?? "").split("@")[0]
+    const nameFromEmail = emailLocal ? toTitleCase(emailLocal) : ""
+    const fallbackName = (user.name && user.name.trim()) || nameFromEmail || "Utilisateur"
+    const displayName = fullName || fallbackName
+    const hasProperName = Boolean(fullName)
+
     const initials =
-        user.name
+        displayName
             ?.split(" ")
             .map((n) => n[0])
             .join("")
@@ -36,34 +47,19 @@ export function UserNav({ session }: Readonly<UserNavProps>) {
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.image ?? ""} alt={user.name ?? ""} />
+                        <AvatarImage src={user.image ?? ""} alt={displayName} />
                         <AvatarFallback>{initials}</AvatarFallback>
                     </Avatar>
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end" forceMount>
-                <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">{user.name}</p>
-                        <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
-                        <p className="text-xs leading-none text-muted-foreground">{user.role}</p>
+            <DropdownMenuContent className="w-64" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal py-2">
+                    <div className="flex flex-col items-center text-center space-y-1 px-3">
+                        <p className={"text-base md:text-lg font-semibold leading-tight truncate max-w-[15rem] " + (hasProperName ? "uppercase" : "") }>
+                            {displayName}
+                        </p>
                     </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                    <DropdownMenuItem>
-                        <User className="mr-2 h-4 w-4" />
-                        <span>Profil</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <Settings className="mr-2 h-4 w-4" />
-                        <span>Paramètres</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <HelpCircle className="mr-2 h-4 w-4" />
-                        <span>Aide</span>
-                    </DropdownMenuItem>
-                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <div className="p-1">
                     <LogoutButton />

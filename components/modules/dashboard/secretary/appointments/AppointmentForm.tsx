@@ -11,7 +11,6 @@ import { CalendarIcon, Clock, User, MapPin, FileText, AlertTriangle } from "luci
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -101,7 +100,7 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
 
   const { getPatients } = usePatients()
   const patients = getPatients.data || []
-  const [patientSearch, setPatientSearch] = useState("")
+  // Patient select now uses a dropdown; no search input state
 
   useEffect(() => {
     if (selectedSlot && !appointment) {
@@ -202,36 +201,27 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
                     <User className="h-4 w-4" />
                     Patient
                   </FormLabel>
-                  <FormControl>
-                    <div>
-                      <Input
-                        type="text"
-                        placeholder="Rechercher un patient par nom ou prénom"
-                        value={patientSearch}
-                        onChange={e => setPatientSearch(e.target.value)}
-                        className="mb-2"
-                      />
-                      <div className="max-h-40 overflow-y-auto border rounded bg-white shadow">
-                        {patients
-                          .filter(p =>
-                            (p.firstName + " " + p.lastName).toLowerCase().includes(patientSearch.toLowerCase())
-                          )
-                          .map(p => (
-                            <button
-                              type="button"
-                              key={p.id}
-                              className={`w-full text-left px-3 py-2 cursor-pointer hover:bg-blue-100 ${field.value === p.id ? 'bg-blue-50 font-semibold' : ''}`}
-                              onClick={() => {
-                                form.setValue("patientId", p.id)
-                                setPatientSearch(p.firstName + " " + p.lastName)
-                              }}
-                            >
-                              {p.firstName} {p.lastName} (ID: {p.id})
-                            </button>
-                          ))}
-                      </div>
-                    </div>
-                  </FormControl>
+                  <Select
+                    onValueChange={(v) => field.onChange(Number(v))}
+                    defaultValue={field.value ? String(field.value) : undefined}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner un patient" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {patients && patients.length > 0 ? (
+                        patients.map((p) => (
+                          <SelectItem key={p.id} value={String(p.id)}>
+                            {p.firstName} {p.lastName} (ID: {p.id})
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="p-2 text-sm text-muted-foreground">Aucun patient disponible</div>
+                      )}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

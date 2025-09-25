@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { User, RegisterRequest, UpdateUserRequest } from "@/types"
 import { useUser } from "@/hooks/useUsers"
+import { Eye, EyeOff } from "lucide-react"
 
 const userSchema = z.object({
   username: z
@@ -61,6 +62,7 @@ export function UserForm({
   mode,
 }: UserFormProps) {
   const { createUser, updateUser } = useUser({ userId: user?.id })
+  const [showPassword, setShowPassword] = useState(false)
 
   const form = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
@@ -100,9 +102,14 @@ export function UserForm({
     if (mode === "create") {
       await createUser.mutateAsync({ data: data as RegisterRequest })
     } else if (user) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { password, ...updateData } = data
-      await updateUser.mutateAsync({ id: user.id, data: updateData as UpdateUserRequest })
+      const updateData: UpdateUserRequest = {
+        username: data.username,
+        email: data.email,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        role: data.role,
+      }
+      await updateUser.mutateAsync({ id: user.id, data: updateData })
     }
     onOpenChange(false)
     form.reset()
@@ -115,12 +122,12 @@ export function UserForm({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {mode === "create" ? "Créer un nouvel utilisateur" : "Modifier l'utilisateur"}
+            {mode === "create" ? "Créer un nouvel utilisateur" : "Modifier l&apos;utilisateur"}
           </DialogTitle>
           <DialogDescription>
             {mode === "create"
               ? "Ajoutez un nouvel utilisateur au système."
-              : "Modifiez les informations de l'utilisateur."}
+              : "Modifiez les informations de l&apos;utilisateur."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -177,7 +184,7 @@ export function UserForm({
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="Entrez l'email..." {...field} />
+                      <Input type="email" placeholder="Entrez l&apos;email..." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -193,7 +200,26 @@ export function UserForm({
                   <FormItem>
                     <FormLabel>Mot de passe</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="Entrez le mot de passe..." {...field} />
+                      <div className="relative">
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Entrez le mot de passe..."
+                          className="pr-10"
+                          {...field}
+                        />
+                        <button
+                          type="button"
+                          aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -237,4 +263,4 @@ export function UserForm({
       </DialogContent>
     </Dialog>
   )
-} 
+}
