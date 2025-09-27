@@ -15,7 +15,7 @@ export const useNotifications = (userId: number, unreadOnly?: boolean) => {
 export const useUnreadCount = (userId: number) => {
   return useQuery({
     queryKey: [NotificationsCacheKeys.Notifications, NotificationsCacheKeys.UnreadCount, userId],
-    queryFn: () => notificationService.getUnreadCount(userId),
+    queryFn: () => notificationService.getUnreadCount(),
     enabled: !!userId,
     refetchInterval: 30000, 
   });
@@ -23,9 +23,10 @@ export const useUnreadCount = (userId: number) => {
 
 export const useMarkAsRead = () => {
   
-  return useMutation({
-    mutationFn: ({ notificationIds, userId }: { notificationIds: number[], userId: number }) =>
-      notificationService.markAsRead(notificationIds, userId),
+  return useMutation<void, unknown, { notificationIds: number[]; userId: number }>({
+    mutationFn: async ({ notificationIds }) => {
+      await Promise.all(notificationIds.map((id) => notificationService.markAsRead(id)));
+    },
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: [NotificationsCacheKeys.Notifications, NotificationsCacheKeys.Status, userId] });
       queryClient.invalidateQueries({ queryKey: [NotificationsCacheKeys.Notifications, NotificationsCacheKeys.UnreadCount, userId] });
@@ -35,9 +36,9 @@ export const useMarkAsRead = () => {
 
 export const useArchiveNotification = () => {
   
-  return useMutation({
-    mutationFn: ({ notificationId, userId }: { notificationId: number, userId: number }) =>
-      notificationService.archiveNotification(notificationId, userId),
+  return useMutation<void, unknown, { notificationId: number; userId: number }>({
+    mutationFn: ({ notificationId }) =>
+      notificationService.archiveNotification(notificationId),
     onSuccess: (_, { userId }) => {
       queryClient.invalidateQueries({ queryKey: [NotificationsCacheKeys.Notifications, NotificationsCacheKeys.Status, userId] });
       queryClient.invalidateQueries({ queryKey: [NotificationsCacheKeys.Notifications, NotificationsCacheKeys.UnreadCount, userId] });

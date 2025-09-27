@@ -44,6 +44,7 @@ const ChatPanel = ({ className }: ChatPanelProps) => {
       setView('conversation');
     } catch (e) {
       setView('participants');
+      console.log(e);
     } finally {
       setIsLoadingConv(false);
     }

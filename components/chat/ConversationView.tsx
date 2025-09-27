@@ -17,11 +17,9 @@ interface ConversationViewProps {
 }
 
 export function ConversationView({ participant, className, onBack }: ConversationViewProps) {
-  const store = useChatStoreV2();
   const currentUserId = useChatStoreV2((s) => s.currentUserId);
   const {
     activeConversation,
-    messages,
     isLoading,
     sendMessage,
     updateMessage,
