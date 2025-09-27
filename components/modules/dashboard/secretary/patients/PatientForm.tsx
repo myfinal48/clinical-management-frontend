@@ -52,15 +52,31 @@ export function PatientForm({ initialData, onSubmit, onError, loading }: Readonl
     resolver: zodResolver(patientSchema),
     mode: "onBlur",
     defaultValues: {
-      ...initialData,
+      firstName: initialData?.firstName ?? "",
+      lastName: initialData?.lastName ?? "",
+      dateOfBirth: initialData?.dateOfBirth ?? "",
+      gender: initialData?.gender ?? undefined,
+      address: initialData?.address ?? "",
+      phoneNumber: initialData?.phoneNumber ?? "",
+      email: initialData?.email ?? "",
       medicalHistory: initialData?.medicalHistory ?? "",
       allergies: initialData?.allergies ?? "",
     },
   });
 
   React.useEffect(() => {
-    form.reset(initialData || {});
-  }, [initialData, form.reset, form]);
+    form.reset({
+      firstName: initialData?.firstName ?? "",
+      lastName: initialData?.lastName ?? "",
+      dateOfBirth: initialData?.dateOfBirth ?? "",
+      gender: initialData?.gender ?? undefined,
+      address: initialData?.address ?? "",
+      phoneNumber: initialData?.phoneNumber ?? "",
+      email: initialData?.email ?? "",
+      medicalHistory: initialData?.medicalHistory ?? "",
+      allergies: initialData?.allergies ?? "",
+    });
+  }, [initialData, form]);
 
   React.useEffect(() => {
     if (Object.keys(form.formState.errors).length > 0) {
