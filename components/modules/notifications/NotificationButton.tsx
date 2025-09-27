@@ -4,16 +4,12 @@ import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useSession } from 'next-auth/react';
-import { useUnreadCount } from '@/hooks/useNotifications';
 import { NotificationModal } from './NotificationModal';
+import { useNotificationStore } from '@/stores/notificationStore';
 
 export const NotificationButton: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
-
-  const { data: unreadCount = 0 } = useUnreadCount(parseInt(userId!));
+  const unreadCount = useNotificationStore((s) => s.unreadCount);
 
   return (
     <>

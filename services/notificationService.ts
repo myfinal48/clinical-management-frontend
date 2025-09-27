@@ -3,29 +3,36 @@ import { NotificationDTO } from '@/types';
 
 const BASE_URL = '/notifications'
 export const notificationService = {
+  getAllNotifications: async (): Promise<NotificationDTO[]> => {
+    const response = await apiClient.get(`${BASE_URL}/my-notifications`);
+    return response.data;
+  },
+
   getUserNotifications: async (userId: number, unreadOnly?: boolean): Promise<NotificationDTO[]> => {
     const params = unreadOnly ? { unreadOnly: true } : {};
     const response = await apiClient.get(`${BASE_URL}/users/${userId}`, { params });
     return response.data;
   },
 
-  getUnreadCount: async (userId: number): Promise<number> => {
-    const response = await apiClient.get(`${BASE_URL}/users/${userId}/unread-count`);
+  getUnreadCount: async (): Promise<number> => {
+    const response = await apiClient.get(`${BASE_URL}/unread-count`);
     return response.data;
   },
 
-  markAsRead: async (notificationIds: number[], userId: number): Promise<void> => {
-    await apiClient.patch(`${BASE_URL}/mark-read`, {
-      notificationIds,
-      userId
-    });
+  markAsRead: async (notificationId: number): Promise<void> => {
+    await apiClient.patch(`${BASE_URL}/${notificationId}/mark-read`);
   },
 
-  archiveNotification: async (notificationId: number, userId: number): Promise<void> => {
-    await apiClient.patch(`${BASE_URL}/archive`, {
-      notificationId,
-      userId
-    });
+  markAllAsRead: async (): Promise<void> => {
+    await apiClient.patch(`${BASE_URL}/mark-all-read`);
+  },
+
+  archiveNotification: async (notificationId: number): Promise<void> => {
+    await apiClient.patch(`${BASE_URL}/${notificationId}/archive`);
+  },
+
+  archiveAllNotifications: async (): Promise<void> => {
+    await apiClient.patch(`${BASE_URL}/archive-all`);
   },
 
   deleteNotificationForUser: async (notificationId: number, userId: number): Promise<void> => {

@@ -9,11 +9,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Archive, Clock } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useNotificationsByStatus, useArchiveNotification } from '@/hooks/useNotifications';
 import { NotificationDTO } from '@/types';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useNotificationStore } from '@/stores/notificationStore';
 
 interface NotificationModalProps {
   open: boolean;
@@ -21,14 +20,12 @@ interface NotificationModalProps {
 }
 
 export const NotificationModal: React.FC<NotificationModalProps> = ({ open, onOpenChange }) => {
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
   const [typeFilter, setTypeFilter] = React.useState<string>('all');
 
-  const { data: unread = [], isLoading: unreadLoading } = useNotificationsByStatus(parseInt(userId!), 'UNREAD');
-  const { data: archived = [], isLoading: archivedLoading } = useNotificationsByStatus(parseInt(userId!), 'ARCHIVED');
-  
-  const archiveMutation = useArchiveNotification();
+  const notifications = useNotificationStore((s) => s.notifications);
+  const isLoading = useNotificationStore((s) => s.isLoading);
+  const archiveNotification = useNotificationStore((s) => s.archiveNotification);
+  const archiveAllNotifications = useNotificationStore((s) => s.archiveAllNotifications);
 
   const notificationTypes = [
     'NEW_APPOINTMENT',
@@ -36,12 +33,31 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ open, onOp
     'NEW_CHAT_MESSAGE'
   ];
 
-  const filteredUnread = typeFilter === 'all' ? unread : unread.filter(n => n.type === typeFilter);
-  const filteredArchived = typeFilter === 'all' ? archived : archived.filter(n => n.type === typeFilter);
+  const unreadList = React.useMemo(
+    () => notifications.filter(n => !n.read && n.status !== 'ARCHIVED'),
+    [notifications]
+  );
+  const archivedList = React.useMemo(
+    () => notifications.filter(n => n.status === 'ARCHIVED'),
+    [notifications]
+  );
 
-  const handleArchive = (notificationId: number) => {
-    if (!userId) return;
-    archiveMutation.mutate({ notificationId, userId: parseInt(userId) });
+  const filteredUnread = typeFilter === 'all' ? unreadList : unreadList.filter(n => n.type === typeFilter);
+  const filteredArchived = typeFilter === 'all' ? archivedList : archivedList.filter(n => n.type === typeFilter);
+
+  const [archivingAll, setArchivingAll] = React.useState(false);
+
+  const handleArchive = async (notificationId: number) => {
+    await archiveNotification(notificationId);
+  };
+
+  const handleArchiveAll = async () => {
+    try {
+      setArchivingAll(true);
+      await archiveAllNotifications();
+    } finally {
+      setArchivingAll(false);
+    }
   };
 
   const NotificationItem: React.FC<{ notification: NotificationDTO; showActions?: boolean }> = ({ notification, showActions = true }) => (
@@ -68,7 +84,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ open, onOp
               size="sm"
               variant="ghost"
               onClick={() => handleArchive(notification.id)}
-              disabled={archiveMutation.isPending}
+              disabled={archivingAll}
             >
               <Archive className="h-3 w-3" />
             </Button>
@@ -107,7 +123,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ open, onOp
             </TabsTrigger>
           </TabsList>
 
-          <div className="mt-4 mb-4">
+          <div className="mt-4 mb-4 flex items-center gap-3 justify-between">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger className="w-48">
                 <SelectValue placeholder="Filtrer par type" />
@@ -121,11 +137,23 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ open, onOp
                 ))}
               </SelectContent>
             </Select>
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleArchiveAll}
+                disabled={archivingAll || filteredUnread.length === 0}
+              >
+                <Archive className="h-3 w-3 mr-2" />
+                Archiver tout
+              </Button>
+            </div>
           </div>
 
           <TabsContent value="unread" className="mt-4">
             <ScrollArea className="h-[400px]">
-              {unreadLoading || archiveMutation.isPending ? (
+              {isLoading ? (
                 <div className="flex items-center justify-center h-32">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                 </div>
@@ -145,7 +173,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ open, onOp
 
           <TabsContent value="archived" className="mt-4">
             <ScrollArea className="h-[400px]">
-              {archivedLoading ? (
+              {isLoading ? (
                 <div className="flex items-center justify-center h-32">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                 </div>
