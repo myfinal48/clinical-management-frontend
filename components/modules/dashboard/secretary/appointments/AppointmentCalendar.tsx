@@ -13,7 +13,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Root as VisuallyHidden } from "@radix-ui/react-visually-hidden"
 import { Calendar, User, MapPin, Filter } from "lucide-react"
 
 import { AppointmentForm } from "./AppointmentForm"
@@ -37,7 +38,7 @@ function renderEventContent(eventInfo: EventContentArg) {
 }
 
 export function AppointmentCalendar() {
-  const [currentView, setCurrentView] = useState<CalendarView["type"]>("timeGridWeek")
+  const [currentView] = useState<CalendarView["type"]>("timeGridWeek")
   const [selectedDoctor, setSelectedDoctor] = useState<string>("")
   const [selectedRoom, setSelectedRoom] = useState<string>("")
   const [selectedAppointment, setSelectedAppointment] = useState<AppointmentResponseDTO>()
@@ -59,42 +60,24 @@ export function AppointmentCalendar() {
   const { data: doctors, isLoading: doctorsLoading, error: doctorsError } = getStaff
 
   
-
   const { data: conflictData } = useTimeSlotConflict(
     conflictCheck.doctor,
     conflictCheck.dateTime,
     selectedAppointment?.id,
   )
-
   const rooms = useMemo(() => ["Salle 101", "Salle 102", "Salle 103", "Salle 201", "Salle 202"], [])
-  const calendarViews: CalendarView[] = useMemo(() => [
-    { type: "dayGridMonth", title: "Mois" },
-    { type: "timeGridWeek", title: "Semaine" },
-    { type: "timeGridDay", title: "Jour" },
-    { type: "listWeek", title: "Liste" },
-  ], [])
   const statusColors = useMemo(() => ({
     SCHEDULED: { bg: "#3b82f6", border: "#2563eb", text: "#ffffff" },
     CONFIRMED: { bg: "#0ea5e9", border: "#0284c7", text: "#ffffff" },
     CANCELLED: { bg: "#ef4444", border: "#dc2626", text: "#ffffff" },
-    IN_PROGRESS: { bg: "#f97316", border: "#ea580c", text: "#ffffff" },
     COMPLETED: { bg: "#10b981", border: "#059669", text: "#ffffff" },
-    NO_SHOW: { bg: "#6b7280", border: "#4b5563", text: "#ffffff" },
-    BILLED: { bg: "#22c55e", border: "#16a34a", text: "#ffffff" },
-    LATE_CANCELLED: { bg: "#f59e0b", border: "#d97706", text: "#ffffff" },
-    CLINIC_CANCELLED: { bg: "#8b5cf6", border: "#7c3aed", text: "#ffffff" },
   } as const), [])
 
   const statusLabels = {
     SCHEDULED: "Programmé",
     CONFIRMED: "Confirmé",
     CANCELLED: "Annulé",
-    IN_PROGRESS: "En cours",
     COMPLETED: "Terminé",
-    NO_SHOW: "Absent",
-    BILLED: "Facturé",
-    LATE_CANCELLED: "Annulé tardivement",
-    CLINIC_CANCELLED: "Annulé par la clinique",
   } as const
 
   
@@ -110,26 +93,29 @@ export function AppointmentCalendar() {
     [doctors, doctorsLoading]
   )
 
+  // Safely resolve the doctor identifier from an appointment (some data may provide doctorId or doctor)
+  const resolveDoctorId = useCallback((a: AppointmentResponseDTO): string => {
+    const id = a.doctorId || a.doctor
+    return id ? String(id) : ""
+  }, [])
+
   const calendarEvents: CalendarEvent[] = useMemo(() => {
     console.log('Appointments data:', appointments)
     console.log('Status filter:', statusFilter)
     const filtered = appointments?.filter(a => {
       const statusMatch = !statusFilter || a.status === statusFilter
-      console.log(`Appointment ${a.id}: status=${a.status}, statusFilter=${statusFilter}, match=${statusMatch}`)
-      return statusMatch &&
-        (!selectedDoctor || a.doctorId.toString() === selectedDoctor) &&
-        (!selectedRoom || a.room === selectedRoom) &&
-        (
-          !selectedDate ||
-          (new Date(a.dateTime).toDateString() === new Date(selectedDate).toDateString())
-        )
+      const doctorMatch = !selectedDoctor || resolveDoctorId(a) === String(selectedDoctor)
+      const roomMatch = !selectedRoom || a.room === selectedRoom
+      const dateMatch = !selectedDate || (new Date(a.dateTime).toDateString() === new Date(selectedDate).toDateString())
+      return statusMatch && doctorMatch && roomMatch && dateMatch
     }) || []
     console.log('Filtered appointments:', filtered)
     return filtered.map((appointment) => {
       const startDate = new Date(appointment.dateTime)
       const endDate = new Date(startDate.getTime() + 30 * 60000) 
-      const colors = statusColors[appointment.status] || statusColors.SCHEDULED
-      const doctorName = getDoctorName(appointment.doctorId)
+      const statusKey = ((appointment.status in statusColors) ? appointment.status : 'SCHEDULED') as keyof typeof statusColors
+      const colors = statusColors[statusKey]
+      const doctorName = getDoctorName(resolveDoctorId(appointment))
       return {
         id: appointment.id.toString(),
         title: `${appointment.patientName} - ${doctorName}`,
@@ -148,7 +134,7 @@ export function AppointmentCalendar() {
         },
       }
     }) || []
-  }, [appointments, statusColors, getDoctorName, statusFilter, selectedDoctor, selectedRoom, selectedDate])
+  }, [appointments, statusColors, getDoctorName, statusFilter, selectedDoctor, selectedRoom, selectedDate, resolveDoctorId])
 
   const handleDateSelect = useCallback((selectInfo: DateSelectArg) => {
     setSelectedSlot({
@@ -171,7 +157,7 @@ export function AppointmentCalendar() {
       const newDateTime = dropInfo.event.start
       if (!newDateTime) return
       setConflictCheck({
-        doctor: appointment.doctor,
+        doctor: resolveDoctorId(appointment),
         dateTime: newDateTime.toISOString(),
         show: true,
       })
@@ -181,7 +167,7 @@ export function AppointmentCalendar() {
           data: {
             dateTime: newDateTime.toISOString(),
             reason: appointment.reason,
-            doctorId: appointment.doctorId,
+            doctorId: resolveDoctorId(appointment),
             room: appointment.room,
             patientId: appointment.patientId,
             status: appointment.status,
@@ -192,7 +178,7 @@ export function AppointmentCalendar() {
         console.error("Event drop error:", error)
       }
     },
-    [updateAppointment]
+    [updateAppointment, resolveDoctorId]
   )
 
   useEffect(() => {
@@ -320,18 +306,7 @@ export function AppointmentCalendar() {
             </Button>
           )}
         </div>
-        <div className="flex gap-2">
-          {calendarViews.map((view) => (
-            <Button
-              key={view.type}
-              variant={currentView === view.type ? "default" : "outline"}
-              size="sm"
-              onClick={() => setCurrentView(view.type)}
-            >
-              {view.title}
-            </Button>
-          ))}
-        </div>
+        
       </div>
       <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t">
         <span className="text-sm font-medium">Statuts:</span>
@@ -399,6 +374,9 @@ export function AppointmentCalendar() {
       </Card>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 rounded-[1rem]">
+          <VisuallyHidden>
+            <DialogTitle>{selectedAppointment ? "Modifier le rendez-vous" : "Nouveau rendez-vous"}</DialogTitle>
+          </VisuallyHidden>
           <AppointmentForm
             appointment={selectedAppointment}
             selectedSlot={selectedSlot}
@@ -409,6 +387,9 @@ export function AppointmentCalendar() {
       </Dialog>
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
         <DialogContent className="max-w-2xl p-0 rounded-[1rem]">
+          <VisuallyHidden>
+            <DialogTitle>Détails du rendez-vous</DialogTitle>
+          </VisuallyHidden>
           {selectedAppointment && (
             <AppointmentDetails
               appointment={selectedAppointment}
