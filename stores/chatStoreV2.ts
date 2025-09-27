@@ -1,9 +1,8 @@
-
-import { enableMapSet } from 'immer';
-import { create } from 'zustand';
-import { devtools, persist } from 'zustand/middleware';
-import { immer } from 'zustand/middleware/immer';
-import { useMemo } from 'react';
+import { enableMapSet } from "immer";
+import { create } from "zustand";
+import { devtools, persist } from "zustand/middleware";
+import { immer } from "zustand/middleware/immer";
+import { useMemo } from "react";
 import {
   ChatMessage,
   SendMessageRequest,
@@ -12,9 +11,10 @@ import {
   ChatState,
   MessageStatus,
   MessageType,
-} from '@/types/chat-v2';
-import { chatServiceV2 } from '@/services/chatServiceV2';
-import { getChatWebSocketService } from '@/lib/chat-websocket';
+} from "@/types/chat-v2";
+import { chatServiceV2 } from "@/services/chatServiceV2";
+import { getChatWebSocketService } from "@/lib/chat-websocket";
+import { getEnv } from "@/lib/env";
 
 enableMapSet();
 
@@ -30,7 +30,10 @@ interface ChatActions {
 
   loadMessages: (conversationId: number, page?: number) => Promise<void>;
   sendMessage: (request: SendMessageRequest) => Promise<void>;
-  updateMessage: (messageId: number, request: UpdateMessageRequest) => Promise<void>;
+  updateMessage: (
+    messageId: number,
+    request: UpdateMessageRequest
+  ) => Promise<void>;
   deleteMessage: (messageId: number) => Promise<void>;
   addMessage: (message: ChatMessage) => void;
   removeMessage: (messageId: number) => void;
@@ -71,9 +74,13 @@ const createChatStore = (
 
   initializeChat: async (token: string) => {
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
-      const wsBase = process.env.NEXT_PUBLIC_WS_URL || (typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.host}` : '');
-      const wsUrl = process.env.NEXT_PUBLIC_WS_CHAT_URL || wsBase;
+      const apiBase = getEnv().apiUrl ?? "";
+      const wsBase =
+        getEnv().wsUrl ||
+        (typeof window !== "undefined"
+          ? `${window.location.protocol}//${window.location.host}`
+          : "");
+      const wsUrl = getEnv().wsChatUrl || wsBase;
 
       try {
         const wsService = getChatWebSocketService({
@@ -105,8 +112,14 @@ const createChatStore = (
             const messages = state.messages[receipt.conversationId];
             if (messages) {
               messages.forEach((msg) => {
-                if (msg.sender.id !== receipt.readerId && !msg.readByUserIds?.includes(receipt.readerId)) {
-                  msg.readByUserIds = [...(msg.readByUserIds || []), receipt.readerId];
+                if (
+                  msg.sender.id !== receipt.readerId &&
+                  !msg.readByUserIds?.includes(receipt.readerId)
+                ) {
+                  msg.readByUserIds = [
+                    ...(msg.readByUserIds || []),
+                    receipt.readerId,
+                  ];
                   msg.status = MessageStatus.READ;
                 }
               });
@@ -117,7 +130,10 @@ const createChatStore = (
           get().removeMessage(notification.messageId);
         });
       } catch (wsError) {
-        console.error('WebSocket connection failed; continuing with REST-only chat init.', wsError);
+        console.error(
+          "WebSocket connection failed; continuing with REST-only chat init.",
+          wsError
+        );
       }
 
       await Promise.all([
@@ -127,8 +143,10 @@ const createChatStore = (
         get().refreshOnlineUsers(),
       ]);
     } catch (error) {
-      console.error('Failed to initialize chat:', error);
-      set((state) => { state.error = 'Failed to initialize chat'; });
+      console.error("Failed to initialize chat:", error);
+      set((state) => {
+        state.error = "Failed to initialize chat";
+      });
     }
   },
 
@@ -137,7 +155,7 @@ const createChatStore = (
     try {
       const wsService = getChatWebSocketService();
       wsService.disconnect();
-    } catch { }
+    } catch {}
     set((state) => {
       state.conversations = [];
       state.activeConversationId = null;
@@ -159,7 +177,9 @@ const createChatStore = (
 
   // Load conversations
   loadConversations: async () => {
-    set((state) => { state.isLoading = true; });
+    set((state) => {
+      state.isLoading = true;
+    });
     const response = await chatServiceV2.getConversations();
     if (response.success && response.data) {
       set((state) => {
@@ -168,7 +188,7 @@ const createChatStore = (
       });
     } else {
       set((state) => {
-        state.error = response.error || 'Failed to load conversations';
+        state.error = response.error || "Failed to load conversations";
         state.isLoading = false;
       });
     }
@@ -176,13 +196,15 @@ const createChatStore = (
 
   // Set active conversation with visibility guard
   setActiveConversation: (conversationId: number | null) => {
-    set((state) => { state.activeConversationId = conversationId; });
+    set((state) => {
+      state.activeConversationId = conversationId;
+    });
     if (conversationId) {
       // Subscribe to conversation events
       try {
         const wsService = getChatWebSocketService();
         wsService.subscribeToConversation(conversationId);
-      } catch { }
+      } catch {}
 
       // Always fetch the latest page to ensure we have full context (not only unread)
       get().loadMessages(conversationId);
@@ -196,7 +218,9 @@ const createChatStore = (
 
   // Get or create conversation
   getOrCreateConversation: async (userId: number) => {
-    set((state) => { state.isLoading = true; });
+    set((state) => {
+      state.isLoading = true;
+    });
 
     const response = await chatServiceV2.getOrCreateConversation(userId);
 
@@ -204,7 +228,7 @@ const createChatStore = (
       const conv = response.data;
       set((state) => {
         // Add conversation if not exists
-        const exists = state.conversations.find(c => c.id === conv!.id);
+        const exists = state.conversations.find((c) => c.id === conv!.id);
         if (!exists) {
           state.conversations.unshift(conv!);
         }
@@ -216,7 +240,7 @@ const createChatStore = (
       get().setActiveConversation(conv.id);
     } else {
       set((state) => {
-        state.error = response.error || 'Failed to create conversation';
+        state.error = response.error || "Failed to create conversation";
         state.isLoading = false;
       });
     }
@@ -229,27 +253,36 @@ const createChatStore = (
     });
 
     // Find the other participant
-    let conversation = get().conversations.find(c => c.id === conversationId);
+    let conversation = get().conversations.find((c) => c.id === conversationId);
     if (!conversation) {
       // Conversations may not be loaded yet; load and retry once
       await get().loadConversations();
-      conversation = get().conversations.find(c => c.id === conversationId);
+      conversation = get().conversations.find((c) => c.id === conversationId);
       if (!conversation) {
-        set((state) => { state.isLoading = false; });
+        set((state) => {
+          state.isLoading = false;
+        });
         return;
       }
     }
 
     const currentUserId = get().currentUserId;
     // Prefer selecting the participant different from the current user; if unknown, fall back to the first non-null
-    let otherParticipant = conversation.participants.find(p => currentUserId != null && p.id !== currentUserId) 
-      || conversation.participants.find(p => p.id != null);
+    const otherParticipant =
+      conversation.participants.find(
+        (p) => currentUserId != null && p.id !== currentUserId
+      ) || conversation.participants.find((p) => p.id != null);
     if (!otherParticipant) {
-      set((state) => { state.isLoading = false; });
+      set((state) => {
+        state.isLoading = false;
+      });
       return;
     }
 
-    const response = await chatServiceV2.getConversationMessages(otherParticipant.id, page);
+    const response = await chatServiceV2.getConversationMessages(
+      otherParticipant.id,
+      page
+    );
 
     if (response.success && response.data) {
       set((state) => {
@@ -266,7 +299,8 @@ const createChatStore = (
 
         // Sort ascending by createdAt so newest is at the bottom
         const sorted = Array.from(map.values()).sort(
-          (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
         );
 
         state.messages[conversationId] = sorted;
@@ -277,7 +311,7 @@ const createChatStore = (
       // We already mark as read in setActiveConversation when the chat UI is visible.
     } else {
       set((state) => {
-        state.error = response.error || 'Failed to load messages';
+        state.error = response.error || "Failed to load messages";
         state.isLoading = false;
       });
     }
@@ -294,7 +328,8 @@ const createChatStore = (
     const tempId = -Date.now();
     const nowIso = new Date().toISOString();
     const stateSnapshot = get();
-    const conversation = stateSnapshot.conversations.find(c => c.participants.some(p => p.id === request.recipientId)
+    const conversation = stateSnapshot.conversations.find((c) =>
+      c.participants.some((p) => p.id === request.recipientId)
     );
     const conversationId = conversation?.id;
 
@@ -304,9 +339,9 @@ const createChatStore = (
         conversationId,
         sender: {
           id: stateSnapshot.currentUserId || 0,
-          username: '',
-          fullName: 'Moi',
-          role: '',
+          username: "",
+          fullName: "Moi",
+          role: "",
         },
         content: request.content,
         type: MessageType.TEXT,
@@ -323,7 +358,7 @@ const createChatStore = (
         // Ascending order: append optimistic message at the end
         state.messages[conversationId].push(optimisticMessage);
         // Update conversation preview
-        const conv = state.conversations.find(c => c.id === conversationId);
+        const conv = state.conversations.find((c) => c.id === conversationId);
         if (conv) {
           conv.lastMessagePreview = request.content;
           conv.lastMessageAt = nowIso;
@@ -340,22 +375,24 @@ const createChatStore = (
         state.isSending = false;
         if (conversationId) {
           const arr = state.messages[conversationId] || [];
-          const idx = arr.findIndex(m => m.id === tempId);
+          const idx = arr.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             arr[idx] = serverMsg;
             // Remove any duplicate of the same id that may have been added via WebSocket earlier
-            const dupIndex = arr.findIndex((m, i) => m.id === serverMsg.id && i !== idx);
+            const dupIndex = arr.findIndex(
+              (m, i) => m.id === serverMsg.id && i !== idx
+            );
             if (dupIndex !== -1) {
               arr.splice(dupIndex, 1);
             }
           } else {
             // If optimistic message not found (e.g., list reloaded), ensure message exists
             // Avoid duplicates: add only if not already present
-            const exists = arr.find(m => m.id === serverMsg.id);
+            const exists = arr.find((m) => m.id === serverMsg.id);
             if (!exists) arr.push(serverMsg);
           }
           // Update conversation preview from server values
-          const conv = state.conversations.find(c => c.id === conversationId);
+          const conv = state.conversations.find((c) => c.id === conversationId);
           if (conv) {
             conv.lastMessagePreview = serverMsg.content;
             conv.lastMessageAt = serverMsg.createdAt;
@@ -366,11 +403,11 @@ const createChatStore = (
     } else {
       set((state) => {
         state.isSending = false;
-        state.error = response.error || 'Failed to send message';
+        state.error = response.error || "Failed to send message";
         if (conversationId) {
           const arr = state.messages[conversationId];
           if (arr) {
-            const idx = arr.findIndex(m => m.id === tempId);
+            const idx = arr.findIndex((m) => m.id === tempId);
             if (idx !== -1) {
               arr[idx].status = MessageStatus.FAILED;
             }
@@ -387,8 +424,8 @@ const createChatStore = (
     if (response.success && response.data) {
       set((state) => {
         // Find and update the message
-        Object.values(state.messages).forEach(messages => {
-          const message = messages.find(m => m.id === messageId);
+        Object.values(state.messages).forEach((messages) => {
+          const message = messages.find((m) => m.id === messageId);
           if (message) {
             message.content = request.content;
             message.isEdited = true;
@@ -398,7 +435,7 @@ const createChatStore = (
       });
     } else {
       set((state) => {
-        state.error = response.error || 'Failed to update message';
+        state.error = response.error || "Failed to update message";
       });
     }
   },
@@ -417,7 +454,7 @@ const createChatStore = (
       } catch {}
     } else {
       set((state) => {
-        state.error = response.error || 'Failed to delete message';
+        state.error = response.error || "Failed to delete message";
       });
     }
   },
@@ -428,7 +465,8 @@ const createChatStore = (
     const isActive = stateNow.activeConversationId === message.conversationId;
     const isChatOpen = stateNow.isChatOpen === true;
     const hasCurrent = stateNow.currentUserId != null;
-    const isFromOther = hasCurrent && message.sender.id !== stateNow.currentUserId!;
+    const isFromOther =
+      hasCurrent && message.sender.id !== stateNow.currentUserId!;
 
     set((state) => {
       if (!state.messages[message.conversationId]) {
@@ -436,7 +474,7 @@ const createChatStore = (
       }
 
       const msgs = state.messages[message.conversationId];
-      const idx = msgs.findIndex(m => m.id === message.id);
+      const idx = msgs.findIndex((m) => m.id === message.id);
       if (idx !== -1) {
         // Merge update (e.g., edit) into existing message
         msgs[idx] = { ...msgs[idx], ...message };
@@ -446,7 +484,9 @@ const createChatStore = (
       }
 
       // Update conversation preview only if this message is the latest one
-      const conversation = state.conversations.find(c => c.id === message.conversationId);
+      const conversation = state.conversations.find(
+        (c) => c.id === message.conversationId
+      );
       if (conversation) {
         const last = msgs[msgs.length - 1];
         if (last && last.id === message.id) {
@@ -483,7 +523,9 @@ const createChatStore = (
     // If conversation is active, notify backend and send read receipt
     if (isActive && isChatOpen && isFromOther) {
       // Fire-and-forget; avoid blocking UI
-      chatServiceV2.markConversationAsRead(message.conversationId).catch(() => { });
+      chatServiceV2
+        .markConversationAsRead(message.conversationId)
+        .catch(() => {});
       try {
         const wsService = getChatWebSocketService();
         wsService.sendReadReceipt(message.conversationId);
@@ -501,8 +543,8 @@ const createChatStore = (
   // Remove message
   removeMessage: (messageId: number) => {
     set((state) => {
-      Object.values(state.messages).forEach(messages => {
-        const index = messages.findIndex(m => m.id === messageId);
+      Object.values(state.messages).forEach((messages) => {
+        const index = messages.findIndex((m) => m.id === messageId);
         if (index !== -1) {
           messages.splice(index, 1);
         }
@@ -516,7 +558,9 @@ const createChatStore = (
 
     if (response.success) {
       set((state) => {
-        const conversation = state.conversations.find(c => c.id === conversationId);
+        const conversation = state.conversations.find(
+          (c) => c.id === conversationId
+        );
         if (conversation) {
           state.totalUnreadCount -= conversation.unreadCount;
           conversation.unreadCount = 0;
@@ -525,7 +569,7 @@ const createChatStore = (
         // Mark messages as read
         const messages = state.messages[conversationId];
         if (messages) {
-          messages.forEach(msg => {
+          messages.forEach((msg) => {
             msg.isRead = true;
             msg.status = MessageStatus.READ;
           });
@@ -623,7 +667,7 @@ const createChatStore = (
         });
       }
     } catch (e) {
-      // ignore
+      throw Promise.reject(e);
     }
   },
 
@@ -648,7 +692,7 @@ export const useChatStoreV2 = create<ChatStore>()(
     persist(
       immer((set, get) => createChatStore(set, get)),
       {
-        name: 'chat-store-v2',
+        name: "chat-store-v2",
         partialize: (state) => ({
           activeConversationId: state.activeConversationId,
         }),
@@ -658,7 +702,8 @@ export const useChatStoreV2 = create<ChatStore>()(
 );
 
 // Export store hooks
-export const useChatConversations = () => useChatStoreV2((state) => state.conversations);
+export const useChatConversations = () =>
+  useChatStoreV2((state) => state.conversations);
 // Use a stable empty array to avoid creating a new array each render when no messages exist
 const EMPTY_MESSAGES: ChatMessage[] = [];
 export const useChatMessages = (conversationId: number) =>
@@ -667,12 +712,17 @@ export const useActiveConversation = () =>
   useChatStoreV2((state) =>
     state.conversations.find((c) => c.id === state.activeConversationId)
   );
-export const useTotalUnreadCount = () => useChatStoreV2((state) => state.totalUnreadCount);
-export const useOnlineUsers = () => useChatStoreV2((state) => state.onlineUsers);
+export const useTotalUnreadCount = () =>
+  useChatStoreV2((state) => state.totalUnreadCount);
+export const useOnlineUsers = () =>
+  useChatStoreV2((state) => state.onlineUsers);
 // Return a typed array of TypingIndicator, with stable snapshot between renders
 // Avoid creating a new array in the selector, which can trigger
 // "The result of getSnapshot should be cached" in React 18/Next.js
 export const useTypingUsers = () => {
   const typingMap = useChatStoreV2((state) => state.typingUsers);
-  return useMemo(() => Object.values(typingMap) as TypingIndicator[], [typingMap]);
+  return useMemo(
+    () => Object.values(typingMap) as TypingIndicator[],
+    [typingMap]
+  );
 };

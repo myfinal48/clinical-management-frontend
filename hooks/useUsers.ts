@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { userServices } from "@/services/usersServices"
 import { queryClient } from '@/providers';
@@ -15,7 +14,7 @@ export const useUser = ({ userId }: {
             userServices.create(data),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: [UsersCacheKeys.Users]
+                queryKey: [UsersCacheKeys.Users, UsersCacheKeys.List]
             })
             toast.success("Succès", {
                 description: "Utilisateur créé avec succès",
@@ -33,7 +32,7 @@ export const useUser = ({ userId }: {
             userServices.update(id, data),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: [UsersCacheKeys.Users]
+                queryKey: [UsersCacheKeys.Users, UsersCacheKeys.List]
             })
             toast.success("Succès", {
                 description: "Utilisateur mis à jour avec succès",
@@ -47,7 +46,7 @@ export const useUser = ({ userId }: {
     })
 
     const getUser = useQuery({
-        queryKey: [UsersCacheKeys.Users, userId],
+        queryKey: [UsersCacheKeys.Users, UsersCacheKeys.Detail, userId],
         queryFn: () =>
             userServices.getById(userId as User['id']),
         enabled: !!userId
@@ -57,7 +56,7 @@ export const useUser = ({ userId }: {
         mutationFn: (userId: User['id']) => userServices.delete(userId),
         onSuccess: () => {
             queryClient.invalidateQueries({
-                queryKey: [UsersCacheKeys.Users]
+                queryKey: [UsersCacheKeys.Users, UsersCacheKeys.List]
             })
             toast.success("Succès", {
                 description: "Utilisateur supprimé avec succès",
@@ -79,10 +78,9 @@ export const useUser = ({ userId }: {
 }
 
 
-
 export const useUsers = (filters?: { role?: UserRole }) => {
     const getUsers = useQuery({
-        queryKey: [UsersCacheKeys.Users, filters],
+        queryKey: [UsersCacheKeys.Users, UsersCacheKeys.List, filters],
         queryFn: () => userServices.getAll(filters?.role)
     })
 
@@ -94,7 +92,7 @@ export const useUsers = (filters?: { role?: UserRole }) => {
 
 export const useStaff = (filters?: { role?: UserRole }) => {
     const getStaff = useQuery({
-        queryKey: [UsersCacheKeys.Staff, filters],
+        queryKey: [UsersCacheKeys.Staff, UsersCacheKeys.List, filters],
         queryFn: () => userServices.getAllStaff(filters?.role)
     })
 
@@ -107,7 +105,7 @@ export const useStaffMember = ({ staffId }: {
     staffId?: User['id']
 }) => {
     const getStaffMember = useQuery({
-        queryKey: [UsersCacheKeys.Staff, staffId],
+        queryKey: [UsersCacheKeys.Staff, UsersCacheKeys.Detail, staffId],
         queryFn: () =>
             userServices.getStaffById(staffId as User['id']),
         enabled: !!staffId

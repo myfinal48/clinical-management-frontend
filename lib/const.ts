@@ -2,6 +2,8 @@
 
 export const UsersCacheKeys = Object.freeze({
   Users: 'users',
+  List: 'list',
+  Detail: 'detail',
   Staff: 'staff'
 })
 

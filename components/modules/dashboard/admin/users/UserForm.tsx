@@ -81,7 +81,7 @@ export function UserForm({
       form.reset({
         username: user.username,
         email: user.email,
-        password: "",
+        password: undefined,
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
@@ -116,6 +116,22 @@ export function UserForm({
   }
 
   const isLoading = createUser.isPending || updateUser.isPending
+  const isEditMode = mode === "edit"
+  const [wUsername, wEmail, wFirstName, wLastName, wRole] = form.watch([
+    "username",
+    "email",
+    "firstName",
+    "lastName",
+    "role",
+  ])
+  const hasDiff = isEditMode && user ? (
+    wUsername !== user.username ||
+    wEmail !== user.email ||
+    wFirstName !== user.firstName ||
+    wLastName !== user.lastName ||
+    wRole !== user.role
+  ) : false
+  const canSubmit = isEditMode ? (hasDiff && !isLoading) : !isLoading
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -254,7 +270,7 @@ export function UserForm({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
                 Annuler
               </Button>
-              <Button type="submit" disabled={isLoading}>
+              <Button type="submit" disabled={!canSubmit}>
                 {isLoading ? "Enregistrement..." : mode === "create" ? "Créer" : "Mettre à jour"}
               </Button>
             </DialogFooter>

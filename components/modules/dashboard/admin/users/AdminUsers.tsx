@@ -2,15 +2,11 @@
 
 import { useState, useMemo } from "react"
 import { useUsers } from "@/hooks/useUsers"
-import { AdminUsersError, AdminUsersHeader, AdminUsersLoading, UserForm } from "@/components/modules/dashboard/admin/users"
+import { AdminUsersError, AdminUsersHeader, AdminUsersLoading } from "@/components/modules/dashboard/admin/users"
 import { AdminUsersTable } from "@/components/modules/dashboard/admin/users/AdminUsersTable"
-
-import { Button } from "@/components/ui/button"
-import { Plus } from "lucide-react"
 
 export function AdminUsers() {
   const [searchQuery, setSearchQuery] = useState("")
-  const [showCreateDialog, setShowCreateDialog] = useState(false)
   
   const { getUsers } = useUsers()
 
@@ -54,23 +50,6 @@ export function AdminUsers() {
         totalCount={users?.length ?? 0}
       />
       <AdminUsersTable users={filteredUsers} />
-
-      <div className="fixed bottom-6 right-6 z-50">
-        <Button
-          onClick={() => setShowCreateDialog(true)}
-          size="lg"
-          className="rounded-full shadow-lg hover:shadow-xl transition-shadow"
-        >
-          <Plus className="h-5 w-5" />
-          <span className="sr-only">Nouvel utilisateur</span>
-        </Button>
-      </div>
-
-      <UserForm
-        open={showCreateDialog}
-        onOpenChange={setShowCreateDialog}
-        mode="create"
-      />
     </div>
   )
 }

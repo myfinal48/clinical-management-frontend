@@ -112,18 +112,6 @@ export function UserDetailsDialog({ open, onOpenChange, user }: UserDetailsDialo
             </div>
           </div>
 
-          <Separator />
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 text-lg font-semibold">
-              <User className="h-5 w-5" />
-              Informations système
-            </div>
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">ID utilisateur</p>
-              <p className="text-base font-mono">{user.id}</p>
-            </div>
-          </div>
         </div>
 
         <DialogFooter>

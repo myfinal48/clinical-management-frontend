@@ -8,6 +8,7 @@ export function getEnv() {
     authUrl: process.env.NEXTAUTH_URL,
     authSecret: process.env.NEXTAUTH_SECRET,
     wsUrl: process.env.NEXT_PUBLIC_WS_URL,
+    wsChatUrl: process.env.NEXT_PUBLIC_WS_CHAT_URL,
   };
 
   Object.entries(env).forEach(([key, value]) => {
