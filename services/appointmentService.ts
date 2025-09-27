@@ -72,7 +72,8 @@ export const appointmentService = {
       dateTime,
     })
 
-    const response = await apiClient.get(`/appointments/alternative-slots?${params.toString()}`)
+    // Backend endpoint is '/appointments/alternatives'
+    const response = await apiClient.get(`/appointments/alternatives?${params.toString()}`)
     return response.data
   },
 

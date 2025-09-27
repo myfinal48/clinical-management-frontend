@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -51,31 +51,49 @@ interface AppointmentFormProps {
 
 const rooms = ["Salle 101", "Salle 102", "Salle 103", "Salle 201", "Salle 202"]
 
-const timeSlots = [
-  "08:00",
-  "08:30",
-  "09:00",
-  "09:30",
-  "10:00",
-  "10:30",
-  "11:00",
-  "11:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-  "16:00",
-  "16:30",
-  "17:00",
-  "17:30",
-  "18:00",
+type TimeSlotOption = { value: string; label: string }
+
+const timeSlots: TimeSlotOption[] = [
+  { value: "08:00", label: "08:00" },
+  { value: "08:30", label: "08:30" },
+  { value: "09:00", label: "09:00" },
+  { value: "09:30", label: "09:30" },
+  { value: "10:00", label: "10:00" },
+  { value: "10:30", label: "10:30" },
+  { value: "11:00", label: "11:00" },
+  { value: "11:30", label: "11:30" },
+  { value: "14:00", label: "14:00" },
+  { value: "14:30", label: "14:30" },
+  { value: "15:00", label: "15:00" },
+  { value: "15:30", label: "15:30" },
+  { value: "16:00", label: "16:00" },
+  { value: "16:30", label: "16:30" },
+  { value: "17:00", label: "17:00" },
+  { value: "17:30", label: "17:30" },
+  { value: "18:00", label: "18:00" },
 ]
 
 export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel }: Readonly<AppointmentFormProps>) {
-  const [selectedDate, setSelectedDate] = useState<Date>()
-  const [selectedTime, setSelectedTime] = useState<string>("")
+  // Prefill from props for immediate render (edit or slot selection)
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(() => {
+    if (appointment) return new Date(appointment.dateTime)
+    return selectedSlot?.start
+  })
+  const [selectedTime, setSelectedTime] = useState<string>(() => {
+    const d = appointment ? new Date(appointment.dateTime) : selectedSlot?.start
+    return d ? format(d, "HH:mm") : ""
+  })
   const [showAlternatives, setShowAlternatives] = useState(false)
   const [checkConflicts, setCheckConflicts] = useState(false)
+
+  // Ensure the chosen time appears in the dropdown even if it's not in the predefined list
+  const effectiveTimeSlots = useMemo<TimeSlotOption[]>(() => {
+    if (!selectedTime) return timeSlots
+    if (timeSlots.some(ts => ts.value === selectedTime)) return timeSlots
+    const merged: TimeSlotOption[] = [...timeSlots, { value: selectedTime, label: selectedTime }]
+    // Sort lexicographically which works for HH:mm
+    return merged.sort((a, b) => a.value.localeCompare(b.value))
+  }, [selectedTime])
 
   const createAppointment = useCreateAppointment()
   const updateAppointment = useUpdateAppointment()
@@ -88,7 +106,8 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
     defaultValues: {
       dateTime: appointment?.dateTime ?? "",
       reason: appointment?.reason ?? "",
-      doctorId: appointment?.doctorId ?? "",
+      // fallback to appointment.doctor when appointment.doctorId is missing
+      doctorId: appointment?.doctorId ?? appointment?.doctor ?? "",
       room: appointment?.room ?? "",
       patientId: appointment?.patientId ?? 0,
     },
@@ -99,6 +118,16 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
 
   const { data: alternativeSlots } = useAlternativeSlots(watchedDoctor, watchedDateTime)
   const { data: conflictData } = useTimeSlotConflict(watchedDoctor, watchedDateTime, appointment?.id)
+
+  // Keep local selectedTime/selectedDate in sync with the form dateTime (covers edit + any programmatic changes)
+  useEffect(() => {
+    if (watchedDateTime) {
+      const d = new Date(watchedDateTime)
+      const t = format(d, "HH:mm")
+      setSelectedDate(d)
+      setSelectedTime(t)
+    }
+  }, [watchedDateTime])
 
   const { getPatients } = usePatients()
   const patients = getPatients.data || []
@@ -117,10 +146,25 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   useEffect(() => {
     if (appointment) {
       const date = new Date(appointment.dateTime)
+      const time = format(date, "HH:mm")
       setSelectedDate(date)
-      setSelectedTime(format(date, "HH:mm"))
+      setSelectedTime(time)
+      // Keep RHF values in sync so watchers and validations see the right state
+      form.setValue("dateTime", date.toISOString())
+      if (appointment.doctorId || appointment.doctor) {
+        form.setValue("doctorId", appointment.doctorId ?? appointment.doctor ?? "")
+      }
+      if (appointment.room) {
+        form.setValue("room", appointment.room)
+      }
+      if (appointment.patientId) {
+        form.setValue("patientId", appointment.patientId)
+      }
+      if (appointment.reason) {
+        form.setValue("reason", appointment.reason)
+      }
     }
-  }, [appointment])
+  }, [appointment, form])
 
   const handleSubmit = async (data: AppointmentFormData): Promise<void> => {
     if (conflictData?.hasConflict && !checkConflicts) {
@@ -170,6 +214,15 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   }
 
   const isLoading = createAppointment.isPending || updateAppointment.isPending
+  // Avoid nested ternaries in JSX for readability/lint
+  let submitLabel = "Créer"
+  if (isLoading) {
+    submitLabel = "Enregistrement..."
+  } else if (conflictData?.hasConflict && checkConflicts) {
+    submitLabel = "Forcer la création"
+  } else if (appointment) {
+    submitLabel = "Modifier"
+  }
 
   return (
     <Card className="w-full max-w-2xl mx-auto">
@@ -260,7 +313,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
                             }
                           }}
                           disabled={(date) => date < new Date() || date.getDay() === 0 || date.getDay() === 6}
-                          initialFocus
                         />
                       </PopoverContent>
                     </Popover>
@@ -279,11 +331,11 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
                         <SelectValue placeholder="Heure" />
                       </SelectTrigger>
                       <SelectContent>
-                        {timeSlots.map((time) => (
-                          <SelectItem key={time} value={time}>
+                        {effectiveTimeSlots.map((slot) => (
+                          <SelectItem key={slot.value} value={slot.value}>
                             <div className="flex items-center gap-2">
                               <Clock className="h-4 w-4" />
-                              {time}
+                              {slot.label}
                             </div>
                           </SelectItem>
                         ))}
@@ -403,13 +455,7 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
                 Annuler
               </Button>
               <Button type="submit" disabled={isLoading}>
-                {isLoading
-                  ? "Enregistrement..."
-                  : conflictData?.hasConflict && checkConflicts
-                    ? "Forcer la création"
-                    : appointment
-                      ? "Modifier"
-                      : "Créer"}
+                {submitLabel}
               </Button>
             </div>
           </form>

@@ -9,11 +9,11 @@ import listPlugin from "@fullcalendar/list"
 import frLocale from "@fullcalendar/core/locales/fr"
 import type { EventClickArg, DateSelectArg, EventDropArg, EventContentArg } from "@fullcalendar/core"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Calendar, User, MapPin, Filter } from "lucide-react"
 
 import { AppointmentForm } from "./AppointmentForm"
@@ -270,98 +270,88 @@ export function AppointmentCalendar() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
-            Calendrier des Rendez-vous
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-4 items-center justify-between">
-            <div className="flex flex-wrap gap-4 items-center">
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                <span className="text-sm font-medium">Filtres:</span>
-              </div>
-              <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Médecin">
-                    {selectedDoctorName || "Médecin"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {doctors && doctors.length > 0 ? (
-                    doctors.map((doctor) => (
-                      <SelectItem key={doctor.id} value={doctor.id.toString()}>
-                        <div className="flex items-center gap-2">
-                          <User className="h-4 w-4" />
-                          {doctor.firstName} {doctor.lastName}
-                        </div>
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="p-2 text-sm text-muted-foreground">
-                      Aucun médecin disponible
+      <div className="flex flex-wrap gap-4 items-center justify-between">
+        <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4" />
+            <span className="text-sm font-medium">Filtres:</span>
+          </div>
+          <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Médecin">
+                {selectedDoctorName || "Médecin"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {doctors && doctors.length > 0 ? (
+                doctors.map((doctor) => (
+                  <SelectItem key={doctor.id} value={doctor.id.toString()}>
+                    <div className="flex items-center gap-2">
+                      <User className="h-4 w-4" />
+                      {doctor.firstName} {doctor.lastName}
                     </div>
-                  )}
-                </SelectContent>
-              </Select>
-              <Select value={selectedRoom} onValueChange={setSelectedRoom}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Salle" />
-                </SelectTrigger>
-                <SelectContent>
-                  {rooms.map((room) => (
-                    <SelectItem key={room} value={room}>
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4" />
-                        {room}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {(selectedDoctor || selectedRoom || statusFilter) && (
-                <Button variant="outline" size="sm" onClick={resetFilters}>
-                  Réinitialiser
-                </Button>
+                  </SelectItem>
+                ))
+              ) : (
+                <div className="p-2 text-sm text-muted-foreground">
+                  Aucun médecin disponible
+                </div>
               )}
-            </div>
-            <div className="flex gap-2">
-              {calendarViews.map((view) => (
-                <Button
-                  key={view.type}
-                  variant={currentView === view.type ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setCurrentView(view.type)}
-                >
-                  {view.title}
-                </Button>
+            </SelectContent>
+          </Select>
+          <Select value={selectedRoom} onValueChange={setSelectedRoom}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Salle" />
+            </SelectTrigger>
+            <SelectContent>
+              {rooms.map((room) => (
+                <SelectItem key={room} value={room}>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    {room}
+                  </div>
+                </SelectItem>
               ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t">
-            <span className="text-sm font-medium">Statuts:</span>
-            {Object.entries(statusColors).map(([status, colors]) => (
-              <Badge
-                key={status}
-                style={{
-                  backgroundColor: colors.bg,
-                  borderColor: colors.border,
-                  color: colors.text,
-                  cursor: "pointer",
-                  opacity: statusFilter && statusFilter !== status ? 0.5 : 1,
-                }}
-                className={`text-xs ${statusFilter === status ? "ring-2 ring-primary" : ""}`}
-                onClick={() => setStatusFilter(statusFilter === status ? undefined : status)}
-              >
-                {statusLabels[status as keyof typeof statusLabels]}
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </SelectContent>
+          </Select>
+          {(selectedDoctor || selectedRoom || statusFilter) && (
+            <Button variant="outline" size="sm" onClick={resetFilters}>
+              Réinitialiser
+            </Button>
+          )}
+        </div>
+        <div className="flex gap-2">
+          {calendarViews.map((view) => (
+            <Button
+              key={view.type}
+              variant={currentView === view.type ? "default" : "outline"}
+              size="sm"
+              onClick={() => setCurrentView(view.type)}
+            >
+              {view.title}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t">
+        <span className="text-sm font-medium">Statuts:</span>
+        {Object.entries(statusColors).map(([status, colors]) => (
+          <Badge
+            key={status}
+            style={{
+              backgroundColor: colors.bg,
+              borderColor: colors.border,
+              color: colors.text,
+              cursor: "pointer",
+              opacity: statusFilter && statusFilter !== status ? 0.5 : 1,
+            }}
+            className={`text-xs ${statusFilter === status ? "ring-2 ring-primary" : ""}`}
+            onClick={() => setStatusFilter(statusFilter === status ? undefined : status)}
+          >
+            {statusLabels[status as keyof typeof statusLabels]}
+          </Badge>
+        ))}
+      </div>
       {conflictData?.hasConflict && (
         <ConflictNotification
           conflict={conflictData}
@@ -408,10 +398,7 @@ export function AppointmentCalendar() {
         </CardContent>
       </Card>
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{selectedAppointment ? "Modifier le rendez-vous" : "Nouveau rendez-vous"}</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 rounded-[1rem]">
           <AppointmentForm
             appointment={selectedAppointment}
             selectedSlot={selectedSlot}
@@ -421,10 +408,7 @@ export function AppointmentCalendar() {
         </DialogContent>
       </Dialog>
       <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Détails du rendez-vous</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="max-w-2xl p-0 rounded-[1rem]">
           {selectedAppointment && (
             <AppointmentDetails
               appointment={selectedAppointment}
