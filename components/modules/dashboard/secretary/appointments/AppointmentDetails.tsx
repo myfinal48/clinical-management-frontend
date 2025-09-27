@@ -148,34 +148,46 @@ export function AppointmentDetails({ appointment, onEdit, onClose }: Readonly<Ap
 
       <Separator />
 
-      <div className="flex flex-col md:flex-row justify-between gap-4 mt-2">
-        <div>
-          <Button onClick={onEdit} variant="outline" className="flex items-center gap-2 bg-white border border-gray-300 px-5 py-2 text-base font-semibold hover:bg-gray-50 shadow-md">
-            <Edit className="h-4 w-4" />
-            Modifier
-          </Button>
-        </div>
-        <div>
-          <Button onClick={handleDelete} variant="destructive" className="flex items-center gap-2 px-5 py-2 text-base font-semibold shadow-md hover:scale-105 transition">
-            <Trash2 className="h-4 w-4" />
-            Supprimer
-          </Button>
-        </div>
-        <div>
-          {canCancel && (
-            <Button onClick={handleCancel} variant="outline" className="flex items-center gap-2 bg-white border border-gray-300 px-5 py-2 text-base font-semibold hover:bg-gray-50 shadow-md">
-              <AlertCircle className="h-4 w-4" />
-              Annuler
-            </Button>
-          )}
+      <div className="flex flex-col sm:flex-row flex-wrap items-center justify-end gap-3 mt-2">
+        <Button
+          onClick={onEdit}
+          variant="outline"
+          className="flex items-center gap-2 bg-white border border-gray-300 px-5 py-2 text-base font-semibold hover:bg-gray-50 shadow-md cursor-pointer min-w-[120px]"
+        >
+          <Edit className="h-4 w-4" />
+          Modifier
+        </Button>
 
-          {canEdit && (
-            <Button onClick={handleMarkAsCompleted} variant="secondary" className="flex items-center gap-2 px-5 py-2 text-base font-semibold shadow-md hover:scale-105 transition">
-              ✓ terminé
-            </Button>
-          )}
-        </div>
+        <Button
+          onClick={handleDelete}
+          variant="destructive"
+          className="flex items-center gap-2 px-5 py-2 text-base font-semibold shadow-md hover:scale-105 transition cursor-pointer min-w-[120px]"
+        >
+          <Trash2 className="h-4 w-4" />
+          Supprimer
+        </Button>
+
+        {canCancel && (
+          <Button
+            onClick={handleCancel}
+            variant="outline"
+            className="flex items-center gap-2 bg-white border border-gray-300 px-5 py-2 text-base font-semibold hover:bg-gray-50 shadow-md cursor-pointer min-w-[120px]"
+          >
+            <AlertCircle className="h-4 w-4" />
+            Annuler
+          </Button>
+        )}
+
+        {canEdit && (
+          <Button
+            onClick={handleMarkAsCompleted}
+            variant="secondary"
+            className="flex items-center gap-2 px-5 py-2 text-base font-semibold shadow-md hover:scale-105 transition cursor-pointer min-w-[120px]"
+          >
+            ✓ terminé
+          </Button>
+        )}
       </div>
-    </div>
+    </div>    
   )
-} 
+}

@@ -2,7 +2,9 @@
 
 import { useState, useMemo } from "react"
 import { useUsers } from "@/hooks/useUsers"
-import { AdminUsersError, AdminUsersGrid, AdminUsersHeader, AdminUsersLoading, UserForm } from "@/components/modules/dashboard/admin/users"
+import { AdminUsersError, AdminUsersHeader, AdminUsersLoading, UserForm } from "@/components/modules/dashboard/admin/users"
+import { AdminUsersTable } from "@/components/modules/dashboard/admin/users/AdminUsersTable"
+
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 
@@ -51,7 +53,7 @@ export function AdminUsers() {
         onSearchChange={setSearchQuery}
         totalCount={users?.length ?? 0}
       />
-      <AdminUsersGrid users={filteredUsers} />
+      <AdminUsersTable users={filteredUsers} />
 
       <div className="fixed bottom-6 right-6 z-50">
         <Button

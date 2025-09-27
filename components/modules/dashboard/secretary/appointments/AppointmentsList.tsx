@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
-import { AppointmentCard } from "./AppointmentCard"
+import { AppointmentsTable } from "@/components/modules/dashboard/secretary/appointments/AppointmentsTable"
 import { AppointmentForm } from "./AppointmentForm"
 import { AppointmentFiltersComponent } from "./AppointmentFilters"
 import { AppointmentsLoading } from "@/components/modules/dashboard/secretary/appointments/AppointmentsLoading"
@@ -169,11 +169,7 @@ export function AppointmentsList() {
                   )}
                 </div>
               ) : (
-                <div className="grid gap-4">
-                  {tabAppointments.map((appointment) => (
-                    <AppointmentCard key={appointment.id} appointment={appointment} onEdit={handleEdit} />
-                  ))}
-                </div>
+                <AppointmentsTable appointments={tabAppointments} onEdit={handleEdit} />
               )}
             </TabsContent>
           </Tabs>

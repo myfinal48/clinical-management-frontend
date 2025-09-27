@@ -4,7 +4,7 @@ import { useState, useMemo } from "react"
 import { usePrescriptions } from "@/hooks/usePrescriptions"
 import { usePatients } from "@/hooks/usePatients"
 import { useStaff } from "@/hooks/useUsers"
-import { PrescriptionsError, PrescriptionsGrid, PrescriptionsHeader, PrescriptionsLoading, PrescriptionForm } from "@/components/modules/dashboard/doctor/prescriptions"
+import { PrescriptionsError, PrescriptionsHeader, PrescriptionsLoading, PrescriptionForm, PrescriptionsTable } from "@/components/modules/dashboard/doctor/prescriptions"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 
@@ -61,7 +61,7 @@ export function Prescriptions() {
         patients={patients ?? []}
         doctors={doctors ?? []}
       />
-      <PrescriptionsGrid prescriptions={filteredPrescriptions} patients={patients ?? []} doctors={doctors ?? []} />
+      <PrescriptionsTable prescriptions={filteredPrescriptions} patients={patients ?? []} doctors={doctors ?? []} />
 
       <div className="fixed bottom-6 right-6 z-50">
         <Button

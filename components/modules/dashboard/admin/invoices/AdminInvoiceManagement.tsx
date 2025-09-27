@@ -13,6 +13,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { Invoice } from '@/types/invoice';
 import { Receipt } from 'lucide-react';
 import { InvoiceDetailModal } from './InvoiceDetailModal';
+import { PaginationControls } from '@/components/global/pagination-controls';
 
 enum InvoiceTabType {
   ALL = 'all',
@@ -42,6 +43,15 @@ export const AdminInvoiceManagement: React.FC = () => {
     ];
     return searchWords.every(word => fields.some(field => field.includes(word)));
   });
+
+  const [page, setPage] = useState(0);
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
+  const pagedInvoices = useMemo(() => {
+    const start = page * pageSize;
+    const end = start + pageSize;
+    return filteredInvoices.slice(start, end);
+  }, [filteredInvoices, page, pageSize]);
 
   const chartData = useMemo(() => {
     const paidInvoices = getPaidInvoices.data || [];
@@ -121,7 +131,7 @@ export const AdminInvoiceManagement: React.FC = () => {
                   <TableCell colSpan={5} className="text-center text-muted-foreground">Aucune facture</TableCell>
                 </TableRow>
               )}
-              {filteredInvoices.map(invoice => (
+              {pagedInvoices.map(invoice => (
                 <TableRow key={invoice.id} className="cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => { setSelectedInvoice(invoice); setDetailOpen(true); }}>
                   <TableCell>{invoice.patient.firstName} {invoice.patient.lastName}</TableCell>
                   <TableCell>{invoice.amount} FCFA</TableCell>
@@ -134,9 +144,18 @@ export const AdminInvoiceManagement: React.FC = () => {
               ))}
             </TableBody>
           </Table>
+          {filteredInvoices.length > 0 && (
+            <div className="mt-4 flex items-center justify-end">
+              <PaginationControls
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={(p: number) => setPage(Math.min(Math.max(0, p), totalPages - 1))}
+              />
+            </div>
+          )}
         </TabsContent>
       </Tabs>
       <InvoiceDetailModal invoice={selectedInvoice} open={detailOpen} onOpenChange={setDetailOpen} />
     </Card>
   );
-}; 
+};

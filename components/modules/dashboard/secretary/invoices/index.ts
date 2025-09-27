@@ -1,1 +1,1 @@
-export { InvoiceManagement } from './InvoiceManagement'; 
+export { InvoiceManagement } from './InvoiceManagementWithPagination';

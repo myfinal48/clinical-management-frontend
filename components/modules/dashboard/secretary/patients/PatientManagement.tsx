@@ -5,7 +5,7 @@ import { PatientRequestData, PatientResponseData, Gender } from '@/types/patient
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +16,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { toast } from "sonner";
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/global/empty-state';
+import { PaginationControls } from '@/components/global/pagination-controls';
 
 export function PatientManagement() {
   const { getPatients } = usePatients();
@@ -71,6 +72,20 @@ export function PatientManagement() {
     });
   }, [getPatients.data, search]);
 
+  const [page, setPage] = useState(0);
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredPatients.length / pageSize));
+
+  useEffect(() => {
+    setPage(0);
+  }, [search, filteredPatients.length]);
+
+  const pagedPatients = useMemo(() => {
+    const start = page * pageSize;
+    const end = start + pageSize;
+    return filteredPatients.slice(start, end);
+  }, [filteredPatients, page, pageSize]);
+
   return (
     <Card>
       <CardHeader className="flex flex-col gap-2 items-start md:flex-row md:items-center md:justify-between">
@@ -93,59 +108,70 @@ export function PatientManagement() {
           (() => {
             if (filteredPatients && filteredPatients.length > 0) {
               return (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="min-w-[140px] px-4">Nom</TableHead>
-                      <TableHead className="min-w-[140px] px-4">Prénom</TableHead>
-                      <TableHead className="min-w-[160px] px-4">Date de naissance</TableHead>
-                      <TableHead className="min-w-[100px] px-4">Sexe</TableHead>
-                      <TableHead className="min-w-[140px] px-4">Téléphone</TableHead>
-                      <TableHead className="min-w-[180px] px-4">Email</TableHead>
-                      <TableHead className="w-12 px-2 text-center">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredPatients.map((patient: PatientResponseData) => (
-                      <TableRow key={patient.id}
-                        onClick={e => {
-                          if ((e.target as HTMLElement).closest('[data-actions-cell]')) return;
-                          setViewPatient(patient);
-                        }}
-                        className="cursor-pointer hover:bg-muted/70 transition-colors"
-                      >
-                        <TableCell className="px-4">{patient.lastName}</TableCell>
-                        <TableCell className="px-4">{patient.firstName}</TableCell>
-                        <TableCell className="px-4">{patient.dateOfBirth}</TableCell>
-                        <TableCell className="px-4">{patient.gender === Gender.MALE ? 'Homme' : 'Femme'}</TableCell>
-                        <TableCell className="px-4">{patient.phoneNumber}</TableCell>
-                        <TableCell className="px-4">{patient.email}</TableCell>
-                        <TableCell className="px-2 text-center" data-actions-cell>
-                          <DropdownMenu>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
-                                    <MoreHorizontal className="h-5 w-5" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                              </TooltipTrigger>
-                              <TooltipContent side="left">Actions</TooltipContent>
-                            </Tooltip>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={e => { e.stopPropagation(); handleEdit(patient); }}>
-                                Modifier
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={e => { e.stopPropagation(); handleDelete(patient.id); }} variant="destructive">
-                                Supprimer
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
+                <>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="min-w-[140px] px-4">Nom</TableHead>
+                        <TableHead className="min-w-[140px] px-4">Prénom</TableHead>
+                        <TableHead className="min-w-[160px] px-4">Date de naissance</TableHead>
+                        <TableHead className="min-w-[100px] px-4">Sexe</TableHead>
+                        <TableHead className="min-w-[140px] px-4">Téléphone</TableHead>
+                        <TableHead className="min-w-[180px] px-4">Email</TableHead>
+                        <TableHead className="w-12 px-2 text-center">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {pagedPatients.map((patient: PatientResponseData) => (
+                        <TableRow key={patient.id}
+                          onClick={e => {
+                            if ((e.target as HTMLElement).closest('[data-actions-cell]')) return;
+                            setViewPatient(patient);
+                          }}
+                          className="cursor-pointer hover:bg-muted/70 transition-colors"
+                        >
+                          <TableCell className="px-4">{patient.lastName}</TableCell>
+                          <TableCell className="px-4">{patient.firstName}</TableCell>
+                          <TableCell className="px-4">{patient.dateOfBirth}</TableCell>
+                          <TableCell className="px-4">{patient.gender === Gender.MALE ? 'Homme' : 'Femme'}</TableCell>
+                          <TableCell className="px-4">{patient.phoneNumber}</TableCell>
+                          <TableCell className="px-4">{patient.email}</TableCell>
+                          <TableCell className="px-2 text-center" data-actions-cell>
+                            <DropdownMenu>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+                                      <MoreHorizontal className="h-5 w-5" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                </TooltipTrigger>
+                                <TooltipContent side="left">Actions</TooltipContent>
+                              </Tooltip>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={e => { e.stopPropagation(); handleEdit(patient); }}>
+                                  Modifier
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={e => { e.stopPropagation(); handleDelete(patient.id); }} variant="destructive">
+                                  Supprimer
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                  {filteredPatients.length > 0 && (
+                    <div className="mt-4 flex items-center justify-end">
+                      <PaginationControls
+                        currentPage={page}
+                        totalPages={totalPages}
+                        onPageChange={(p: number) => setPage(Math.min(Math.max(0, p), totalPages - 1))}
+                      />
+                    </div>
+                  )}
+                </>
               );
             } else {
               return (

@@ -18,7 +18,7 @@ export const NotificationTest: React.FC = () => {
       await apiClient.post('/notifications', {
         senderId: session.user.id,
         userIds: [session.user.id],
-        type: NotificationType.SYSTEM,
+        type: NotificationType.NEW_CHAT_MESSAGE,
         channel: NotificationChannel.WEB,
         subject: 'Test de notification',
         content: 'Ceci est une notification de test pour vérifier le système WebSocket.'

@@ -4,11 +4,16 @@ import { Users, Calendar, FileText, MessageCircle } from "lucide-react"
 import { useTodayAppointments } from "@/hooks/useAppointments"
 import { useUserStore } from "@/stores/userStore"
 import { AppointmentStatus } from "@/types/appointment"
+import { usePatients } from "@/hooks/usePatients"
+import { usePrescriptions } from "@/hooks/usePrescriptions"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export function DoctorDashboard() {
     const { user } = useUserStore();
     const { data: todayAppointments, isLoading } = useTodayAppointments();
     const doctorAppointments = todayAppointments?.filter(a => a.doctor === String(user?.id) && a.status === AppointmentStatus.SCHEDULED) ?? [];
+    const { getPatients } = usePatients();
+    const { data: prescriptions, isLoading: rxLoading } = usePrescriptions();
 
     return (
         <div className="space-y-6">
@@ -24,8 +29,16 @@ export function DoctorDashboard() {
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">120</div>
-                        <p className="text-xs text-muted-foreground">Suivis ce mois</p>
+                        <div className="text-2xl font-bold">
+                            {getPatients.isLoading ? (
+                                <Skeleton className="h-8 w-16" />
+                            ) : getPatients.isError ? (
+                                <span className="text-red-500">Erreur</span>
+                            ) : (
+                                getPatients.data?.length ?? 0
+                            )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">Patients enregistrés</p>
                     </CardContent>
                 </Card>
 
@@ -46,8 +59,14 @@ export function DoctorDashboard() {
                         <FileText className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">45</div>
-                        <p className="text-xs text-muted-foreground">Ce mois</p>
+                        <div className="text-2xl font-bold">
+                            {rxLoading ? (
+                                <Skeleton className="h-8 w-16" />
+                            ) : (
+                                prescriptions?.length ?? 0
+                            )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">Total</p>
                     </CardContent>
                 </Card>
 
