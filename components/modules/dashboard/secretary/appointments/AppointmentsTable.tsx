@@ -127,6 +127,12 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
           const canCancel = apt.status === "SCHEDULED"
           const canEdit = apt.status === "SCHEDULED"
           const canComplete = apt.status === "SCHEDULED"
+          const hasAnyAction = (
+            (resolvedAllowEdit && canEdit && !!onEdit) ||
+            (resolvedAllowComplete && canComplete) ||
+            (resolvedAllowCancel && canCancel) ||
+            resolvedAllowDelete
+          )
           return (
             <TableRow key={apt.id}>
               <TableCell>{formatDate(apt.dateTime)}</TableCell>
@@ -146,7 +152,7 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
                   ) : (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="icon">
+                        <Button variant="outline" size="icon" disabled={!hasAnyAction}>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

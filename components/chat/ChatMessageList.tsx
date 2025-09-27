@@ -11,6 +11,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { 
   MoreVertical, 
@@ -62,6 +72,9 @@ export function ChatMessageList({
     }
   }, [messages, autoScroll]);
 
+  // Delete confirmation dialog state
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+
   // Handle scroll for loading more
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const element = event.currentTarget;
@@ -89,6 +102,14 @@ export function ChatMessageList({
   };
 
   const getMessageStatusIcon = (status: MessageStatus, isRead?: boolean) => {
+    // Handle failure explicitly
+    if (status === 'FAILED') {
+      return <AlertCircle className="h-3 w-3 text-destructive" />;
+    }
+    // If the message is marked as read, always show the read (blue) double-check
+    if (isRead) {
+      return <CheckCheck className="h-3 w-3 text-primary" />;
+    }
     switch (status) {
       case 'SENDING':
         return <Clock className="h-3 w-3 text-muted-foreground" />;
@@ -98,8 +119,6 @@ export function ChatMessageList({
         return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
       case 'READ':
         return <CheckCheck className="h-3 w-3 text-primary" />;
-      case 'FAILED':
-        return <AlertCircle className="h-3 w-3 text-destructive" />;
       default:
         return null;
     }
@@ -225,10 +244,7 @@ export function ChatMessageList({
                               </DropdownMenuItem>
                               <DropdownMenuItem 
                                 onClick={() => {
-                                  const ok = typeof window !== 'undefined'
-                                    ? window.confirm('Supprimer ce message ?')
-                                    : true;
-                                  if (ok) onDeleteMessage(message.id);
+                                  setConfirmDeleteId(message.id);
                                 }}
                                 className="text-destructive"
                               >
@@ -291,6 +307,34 @@ export function ChatMessageList({
 
       {/* Auto-scroll anchor at bottom (newest at bottom) */}
       <div ref={bottomAnchorRef} />
+
+      {/* Confirm delete dialog */}
+      <AlertDialog open={confirmDeleteId !== null} onOpenChange={(open) => {
+        if (!open) setConfirmDeleteId(null);
+      }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer ce message ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. Le message supprimé ne pourra pas être récupéré.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (confirmDeleteId !== null) {
+                  onDeleteMessage(confirmDeleteId);
+                  setConfirmDeleteId(null);
+                }
+              }}
+            >
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ScrollArea>
   );
 }

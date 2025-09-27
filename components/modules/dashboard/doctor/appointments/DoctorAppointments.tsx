@@ -31,10 +31,12 @@ export function DoctorAppointments() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold mb-4">Mes rendez-vous</h1>
+      
       <Card className="mb-2">
-        <CardContent className="pt-6">
+        <CardContent className="pt-1">
+        <h1 className="text-2xl font-bold mb-4">Mes rendez-vous</h1>
           <div className="relative max-w-sm w-full">
+            
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Rechercher..."

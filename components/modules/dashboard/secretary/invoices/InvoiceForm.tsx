@@ -3,7 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
+import { SubmitButton } from '@/components/global/submit-button';
+
 import { useInvoice } from '@/hooks/useInvoices';
 import { usePatients } from '@/hooks/usePatients';
 import { Invoice, InvoiceRequestData } from '@/types/invoice';
@@ -103,20 +104,19 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ open, onOpenChange, in
           </div>
           <DialogFooter className="flex flex-col gap-2 items-stretch">
             <div className="flex gap-2">
-              <Button
-                type="submit"
-                variant={isEdit ? 'default' : 'default'}
-                className={isSubmitting ? 'opacity-70 cursor-not-allowed bg-blue-500 text-white' : 'bg-primary text-primary-foreground'}
+              <SubmitButton
+                loading={isEdit ? updateInvoice.isPending : createInvoice.isPending}
+                loadingText={isEdit ? 'Mise à jour...' : 'Création...'}
+                variant="default"
+                className="bg-primary text-primary-foreground"
                 disabled={isSubmitting}
               >
-                {isSubmitting
-                  ? (isEdit ? 'Mise à jour...' : 'Création...')
-                  : (isEdit ? 'Mettre à jour' : 'Créer')}
-              </Button>
+                {isEdit ? 'Mettre à jour' : 'Créer'}
+              </SubmitButton>
             </div>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
-}; 
+};

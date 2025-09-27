@@ -48,7 +48,7 @@ export const appointmentService = {
   cancel: async (id: number, initiatedBy: string, reason?: string): Promise<AppointmentResponseDTO> => {
     const params = new URLSearchParams({ initiatedBy })
     if (reason) params.append("reason", reason)
-    const response = await apiClient.post(`/appointments/${id}/cancel?${params.toString()}`)
+    const response = await apiClient.put(`/appointments/${id}/cancel?${params.toString()}`)
     return response.data
   },
 
