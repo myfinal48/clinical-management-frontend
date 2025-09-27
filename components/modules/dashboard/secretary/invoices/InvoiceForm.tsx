@@ -92,13 +92,13 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ open, onOpenChange, in
           <div className="mb-4">
             <Label htmlFor="amount">Montant</Label>
             <div className="mt-1">
-              <Input id="amount" type="number" {...register('amount', { required: true, min: 0 })} className="bg-background text-foreground border border-input focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+              <Input id="amount" type="number" {...register('amount', { required: true, min: 0 })} className="bg-card text-foreground border border-input focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
             </div>
           </div>
           <div className="mb-4">
             <Label htmlFor="description">Description</Label>
             <div className="mt-1">
-              <Textarea id="description" {...register('description', { required: true })} className="bg-background text-foreground border border-input focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+              <Textarea id="description" {...register('description', { required: true })} className="bg-card text-foreground border border-input focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
             </div>
           </div>
           <DialogFooter className="flex flex-col gap-2 items-stretch">
