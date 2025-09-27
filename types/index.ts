@@ -29,7 +29,7 @@ export interface ApiError {
 
 export * from "./user"
 export * from "./prescription"
-export * from "./chat"
 export * from "./appointment"
 export * from "./invoice"
 export * from "./notification"
+export * from "./chat-v2"

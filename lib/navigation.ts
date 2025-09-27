@@ -4,7 +4,6 @@ import {
   Users,
   Calendar,
   FileText,
-  MessageCircle,
   Receipt,
   Building,
 } from "lucide-react"
@@ -61,12 +60,6 @@ export const navigationConfig: NavigationItem[] = [
     roles: [UserRoles.DOCTOR],
   },
   {
-    title: "Messagerie",
-    href: "/dashboard/chat",
-    icon: MessageCircle,
-    roles: [UserRoles.DOCTOR],
-  },
-  {
     title: "Rendez-vous",
     href: "/dashboard/appointments",
     icon: Calendar,
@@ -82,12 +75,6 @@ export const navigationConfig: NavigationItem[] = [
     title: "Patients",
     href: "/dashboard/patients",
     icon: Users,
-    roles: [UserRoles.SECRETARY],
-  },
-  {
-    title: "Messagerie",
-    href: "/dashboard/chat",
-    icon: MessageCircle,
     roles: [UserRoles.SECRETARY],
   },
 ];
