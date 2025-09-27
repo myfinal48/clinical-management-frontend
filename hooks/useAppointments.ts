@@ -160,3 +160,12 @@ export function useTodayAppointments() {
     staleTime: 60 * 1000,
   })
 }
+
+// Fetch total number of appointments using backend pagination metadata
+export function useAppointmentsCount() {
+  return useQuery({
+    queryKey: ["appointments", "count"],
+    queryFn: appointmentService.getCount,
+    staleTime: 60 * 1000,
+  })
+}

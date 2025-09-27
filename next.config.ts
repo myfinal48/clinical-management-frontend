@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "9090",
+        pathname: "/files/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;

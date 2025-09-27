@@ -85,4 +85,11 @@ export const appointmentService = {
     const response = await apiClient.put(`/appointments/${id}`, { status: "NO_SHOW" })
     return response.data
   },
+  
+  // Get total count of appointments using pagination metadata
+  getCount: async (): Promise<number> => {
+    const response = await apiClient.get(`/appointments?size=1`)
+    // Spring Data Page exposes totalElements
+    return response.data?.totalElements ?? (Array.isArray(response.data?.content) ? response.data.content.length : 0)
+  },
 }

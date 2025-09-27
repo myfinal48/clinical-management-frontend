@@ -4,7 +4,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { MoreHorizontal, Edit, Trash2, Building, MapPin, Phone, Mail, ImageIcon } from "lucide-react"
 import type { HospitalInfo } from "@/types/hospital"
@@ -20,7 +19,7 @@ export function HospitalInfoCard({ hospitalInfo }: Readonly<HospitalInfoCardProp
   const [showEditDialog, setShowEditDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
-  const logoUrl = hospitalInfo.logoPath ? hospitalService.getLogoUrl(hospitalInfo.logoPath) : ""
+  const logoUrl = hospitalInfo.logoUrl ?? (hospitalInfo.logoPath ? hospitalService.getLogoUrl(hospitalInfo.logoPath) : "")
 
   return (
     <>
@@ -32,9 +31,6 @@ export function HospitalInfoCard({ hospitalInfo }: Readonly<HospitalInfoCardProp
                 <Building className="h-6 w-6" />
                 {hospitalInfo.name}
               </CardTitle>
-              <Badge variant="secondary" className="text-xs">
-                ID: {hospitalInfo.id}
-              </Badge>
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -73,6 +69,7 @@ export function HospitalInfoCard({ hospitalInfo }: Readonly<HospitalInfoCardProp
                       width={200}
                       height={200}
                       className="w-full h-full object-cover"
+                      unoptimized
                     />
                   </div>
                 </div>

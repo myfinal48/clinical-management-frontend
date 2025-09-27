@@ -124,9 +124,9 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
 
   }
 
-  const isLoading = createHospitalInfo.isPending ?? updateHospitalInfo.isPending
+  const isLoading = createHospitalInfo.isPending || updateHospitalInfo.isPending
 
-  const currentLogoUrl = hospitalInfo?.logoPath ? hospitalService.getLogoUrl(hospitalInfo.logoPath) : ""
+  const currentLogoUrl = hospitalInfo?.logoUrl ?? (hospitalInfo?.logoPath ? hospitalService.getLogoUrl(hospitalInfo.logoPath) : "")
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -221,6 +221,7 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
                           height={200}
                           alt="Logo actuel"
                           className="w-full h-full object-cover"
+                          unoptimized
                         />
                       </div>
                       <div className="flex-1">
@@ -245,6 +246,7 @@ export function HospitalInfoForm({ open, onOpenChange, hospitalInfo, mode }: Hos
                           height={200}
                           alt="Aperçu"
                           className="w-full h-full object-cover"
+                          unoptimized
                         />
                       </div>
                       <div className="flex-1">

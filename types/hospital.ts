@@ -5,6 +5,7 @@ export interface HospitalInfo {
     phone: string
     email: string
     logoPath: string
+    logoUrl?: string
   }
   
   export interface CreateHospitalInfoRequest {
