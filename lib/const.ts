@@ -19,7 +19,9 @@ export const InvoicesCacheKeys = Object.freeze({
 })
 
 export const PrescriptionsCacheKeys = Object.freeze({
-    Prescriptions: 'prescriptions'
+    Prescriptions: 'prescriptions',
+    ByDoctor: 'by-doctor',
+    Detail: 'detail'
 })
 
 export const HospitalCacheKeys = Object.freeze({

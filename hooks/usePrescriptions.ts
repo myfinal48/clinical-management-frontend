@@ -14,9 +14,18 @@ export function usePrescriptions() {
   })
 }
 
+export function usePrescriptionsByDoctor(doctorId?: number) {
+  return useQuery({
+    queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.ByDoctor, doctorId],
+    queryFn: () => prescriptionsService.getPrescriptionsByDoctor(doctorId as number),
+    enabled: !!doctorId,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 export function usePrescription(id: number) {
   return useQuery({
-    queryKey: ["prescription", id],
+    queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.Detail, id],
     queryFn: () => prescriptionsService.getPrescriptionById(id),
     enabled: !!id,
   })
@@ -29,7 +38,7 @@ export function useCreatePrescription() {
     mutationFn: (data: CreatePrescriptionRequest) => prescriptionsService.createPrescription(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions] })
-      toast.success("Prescription créée avec succès")
+      queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.ByDoctor] })
     },
     onError: (error: ApiError) => {
       toast.error(error.response?.data?.message ?? "Échec de la création de la prescription")
@@ -43,8 +52,10 @@ export function useUpdatePrescription() {
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdatePrescriptionRequest }) =>
       prescriptionsService.updatePrescription(id, data),
-    onSuccess: () => {
+    onSuccess: (_updated, { id }) => {
       queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions] })
+      queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.Detail, id] })
       toast.success("Prescription mise à jour avec succès")
     },
     onError: (error: ApiError) => {
@@ -58,8 +69,10 @@ export function useDeletePrescription() {
 
   return useMutation({
     mutationFn: (id: number) => prescriptionsService.deletePrescription(id),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions] })
+      queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.Detail, id] })
       toast.success("Prescription supprimée avec succès")
     },
     onError: (error: ApiError) => {

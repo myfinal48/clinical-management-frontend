@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -14,9 +15,11 @@ import {
 } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { Prescription, Patient, Doctor } from "@/types/prescription"
+import type { Prescription, Patient } from "@/types/prescription"
 import { useCreatePrescription, useUpdatePrescription } from "@/hooks/usePrescriptions"
+import { useAuth } from "@/hooks/useAuth"
+import { SelectWithSearch } from "@/components/ui/select-with-search"
+import { SubmitButton } from "@/components/global"
 
 const prescriptionSchema = z.object({
   diagnostic: z
@@ -39,7 +42,6 @@ interface PrescriptionFormProps {
   prescription?: Prescription
   mode: "create" | "edit"
   patients?: Patient[]
-  doctors?: Doctor[]
 }
 
 export function PrescriptionForm({
@@ -48,20 +50,30 @@ export function PrescriptionForm({
   prescription,
   mode,
   patients = [],
-  doctors = [],
-}: PrescriptionFormProps) {
+}: Readonly<PrescriptionFormProps>) {
   const createPrescription = useCreatePrescription()
   const updatePrescription = useUpdatePrescription()
+  const { userId } = useAuth()
 
   const form = useForm<PrescriptionFormData>({
     resolver: zodResolver(prescriptionSchema),
     defaultValues: {
+      diagnostic: "",
+      recommandations: "",
+      patientId: 0,
+      medecinId: 0,
+    },
+  })
+
+  useEffect(() => {
+    const resetValues = {
       diagnostic: prescription?.diagnostic ?? "",
       recommandations: prescription?.recommandations ?? "",
       patientId: prescription?.patientId ?? 0,
-      medecinId: prescription?.medecinId ?? 0,
-    },
-  })
+      medecinId: userId ?? prescription?.medecinId ?? 0,
+    }
+    form.reset(resetValues)
+  }, [prescription, userId, form])
 
   const onSubmit = async (data: PrescriptionFormData) => {
       if (mode === "create") {
@@ -73,7 +85,7 @@ export function PrescriptionForm({
       form.reset()
   }
 
-  const isLoading = createPrescription.isPending ?? updatePrescription.isPending
+  const isLoading = createPrescription.isPending || updatePrescription.isPending
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -91,57 +103,32 @@ export function PrescriptionForm({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="patientId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Patient</FormLabel>
-                    <Select
-                      onValueChange={(value: string) => field.onChange(Number.parseInt(value))}
-                      value={field.value.toString()}
-                    >
+              <div className="col-span-1 md:col-span-2">
+                <FormField
+                  control={form.control}
+                  name="patientId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Patient</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner un patient" />
-                        </SelectTrigger>
+                        <SelectWithSearch
+                          options={patients.map((p) => ({ value: p.id.toString(), label: `${p.firstName} ${p.lastName}` }))}
+                          value={field.value ? field.value.toString() : undefined}
+                          onValueChange={(value: string) => field.onChange(Number.parseInt(value))}
+                          placeholder="Sélectionner un patient"
+                        />
                       </FormControl>
-                      <SelectContent>
-                        {patients.map((patient) => (
-                          <SelectItem key={patient.id} value={patient.id.toString()}>
-                            {patient.firstName} {patient.lastName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}
                 name="medecinId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Médecin</FormLabel>
-                    <Select
-                      onValueChange={(value: string) => field.onChange(Number.parseInt(value))}
-                      value={field.value.toString()}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner un médecin" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {doctors.map((doctor) => (
-                          <SelectItem key={doctor.id} value={doctor.id.toString()}>
-                            Dr. {doctor.firstName} {doctor.lastName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                render={() => (
+                  <FormItem className="col-span-1 md:col-span-2 hidden">
                     <FormMessage />
                   </FormItem>
                 )}
@@ -188,9 +175,11 @@ export function PrescriptionForm({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
                 Annuler
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? "Enregistrement..." : mode === "create" ? "Créer" : "Mettre à jour"}
-              </Button>
+              <SubmitButton
+                loading={isLoading}
+                label={mode === "create" ? "Créer" : "Mettre à jour"}
+                loadingText="Enregistrement..."
+              />
             </DialogFooter>
           </form>
         </Form>
