@@ -15,8 +15,8 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Clinical Management",
-  description: "This is clinical management app build by 48 students",
+  title: "Belvicare",
+  description: "This is belvicare app build by 48 students",
 };
 
 export default function RootLayout({

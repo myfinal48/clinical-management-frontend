@@ -14,6 +14,15 @@ export function usePrescriptions() {
   })
 }
 
+export function usePrescriptionsByDoctor(doctorId?: number) {
+  return useQuery({
+    queryKey: [PrescriptionsCacheKeys.Prescriptions, PrescriptionsCacheKeys.ByDoctor, doctorId],
+    queryFn: () => prescriptionsService.getPrescriptionsByDoctor(doctorId as number),
+    enabled: !!doctorId,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 export function usePrescription(id: number) {
   return useQuery({
     queryKey: ["prescription", id],

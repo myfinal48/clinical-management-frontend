@@ -1,18 +1,20 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { usePrescriptions } from "@/hooks/usePrescriptions"
+import { usePrescriptionsByDoctor } from "@/hooks/usePrescriptions"
 import { usePatients } from "@/hooks/usePatients"
 import { useStaff } from "@/hooks/useUsers"
 import { PrescriptionsError, PrescriptionsHeader, PrescriptionsLoading, PrescriptionForm, PrescriptionsTable } from "@/components/modules/dashboard/doctor/prescriptions"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
+import { useAuth } from "@/hooks/useAuth"
 
 export function Prescriptions() {
   const [searchQuery, setSearchQuery] = useState("")
   const [showCreateDialog, setShowCreateDialog] = useState(false)
+  const { userId } = useAuth()
   
-  const { data: prescriptions, isLoading: prescriptionsLoading, error: prescriptionsError, refetch: refetchPrescriptions } = usePrescriptions()
+  const { data: prescriptions, isLoading: prescriptionsLoading, error: prescriptionsError, refetch: refetchPrescriptions } = usePrescriptionsByDoctor(userId ?? undefined)
   const { getPatients } = usePatients()
   const { getStaff } = useStaff({ role: 'DOCTOR' })
 
