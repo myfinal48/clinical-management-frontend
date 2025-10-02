@@ -6,14 +6,13 @@ import { Input } from "@/components/ui/input"
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card"
 import { Plus, Search, FileText } from "lucide-react"
 import { PrescriptionForm } from "./PrescriptionForm"
-import type { Patient, Doctor } from "@/types/prescription"
+import type { Patient } from "@/types/prescription"
 
 interface PrescriptionsHeaderProps {
   searchQuery: string
   onSearchChange: (query: string) => void
   totalCount: number
   patients?: Patient[]
-  doctors?: Doctor[]
 }
 
 export function PrescriptionsHeader({
@@ -21,8 +20,7 @@ export function PrescriptionsHeader({
   onSearchChange,
   totalCount,
   patients = [],
-  doctors = [],
-}: PrescriptionsHeaderProps) {
+}: Readonly<PrescriptionsHeaderProps>) {
   const [showCreateDialog, setShowCreateDialog] = useState(false)
 
   return (
@@ -71,7 +69,6 @@ export function PrescriptionsHeader({
         onOpenChange={setShowCreateDialog}
         mode="create"
         patients={patients}
-        doctors={doctors}
       />
     </>
   )
