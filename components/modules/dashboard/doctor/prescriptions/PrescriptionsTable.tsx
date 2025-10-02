@@ -6,23 +6,30 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { Eye, Edit, Trash2, MoreHorizontal, Download } from "lucide-react"
-import type { Prescription, Patient, Doctor } from "@/types/prescription"
+import type { Prescription, Patient } from "@/types/prescription"
 import { PrescriptionForm, DeletePrescriptionDialog, PrescriptionDetailsDialog } from "@/components/modules/dashboard/doctor/prescriptions"
 import { useGeneratePrescriptionPdf } from "@/hooks/usePrescriptions"
-import { PaginationControls } from "@/components/global/pagination-controls"
+import { PaginationControls } from "@/components/global"
 
 interface PrescriptionsTableProps {
   readonly prescriptions: Prescription[]
   readonly patients?: Patient[]
-  readonly doctors?: Doctor[]
   readonly pageSize?: number
 }
 
-export function PrescriptionsTable({ prescriptions, patients = [], doctors = [], pageSize = 10 }: Readonly<PrescriptionsTableProps>) {
-  const [selected, setSelected] = useState<Prescription | null>(null)
+export function PrescriptionsTable({ prescriptions, patients = [], pageSize = 10 }: Readonly<PrescriptionsTableProps>) {
+  const [selectedId, setSelectedId] = useState<number | null>(null)
   const [showDetails, setShowDetails] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
+
+  const selectedPrescription = selectedId ? prescriptions.find(p => p.id === selectedId) || null : null
+
+  useEffect(() => {
+    if (!showDetails && !showEdit && !showDelete) {
+      setSelectedId(null)
+    }
+  }, [showDetails, showEdit, showDelete])
 
   const generatePdf = useGeneratePrescriptionPdf()
 
@@ -41,17 +48,17 @@ export function PrescriptionsTable({ prescriptions, patients = [], doctors = [],
   }
 
   const openDetails = (p: Prescription) => {
-    setSelected(p)
+    setSelectedId(p.id)
     setShowDetails(true)
   }
 
   const openEdit = (p: Prescription) => {
-    setSelected(p)
+    setSelectedId(p.id)
     setShowEdit(true)
   }
 
   const openDelete = (p: Prescription) => {
-    setSelected(p)
+    setSelectedId(p.id)
     setShowDelete(true)
   }
 
@@ -59,7 +66,6 @@ export function PrescriptionsTable({ prescriptions, patients = [], doctors = [],
     generatePdf.mutate(p.id)
   }
 
-  // Pagination
   const [page, setPage] = useState(0)
   const totalPages = Math.max(1, Math.ceil(prescriptions.length / pageSize))
 
@@ -78,7 +84,6 @@ export function PrescriptionsTable({ prescriptions, patients = [], doctors = [],
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>ID</TableHead>
             <TableHead>Date</TableHead>
             <TableHead>Patient</TableHead>
             <TableHead>Sexe</TableHead>
@@ -95,7 +100,6 @@ export function PrescriptionsTable({ prescriptions, patients = [], doctors = [],
           )}
           {pagedPrescriptions.map((p) => (
             <TableRow key={p.id} className="cursor-pointer" onClick={() => openDetails(p)}>
-              <TableCell>#{p.id}</TableCell>
               <TableCell>{formatDate(p.createdAt)}</TableCell>
               <TableCell>{p.patientFirstName} {p.patientLastName}</TableCell>
               <TableCell>
@@ -133,7 +137,6 @@ export function PrescriptionsTable({ prescriptions, patients = [], doctors = [],
         </TableBody>
       </Table>
 
-      {/* Pagination */}
       {prescriptions.length > 0 && (
         <div className="mt-4 flex items-center justify-end">
           <PaginationControls
@@ -144,30 +147,29 @@ export function PrescriptionsTable({ prescriptions, patients = [], doctors = [],
         </div>
       )}
 
-      {selected && (
+      {selectedPrescription && (
         <PrescriptionForm
           open={showEdit}
           onOpenChange={setShowEdit}
-          prescription={selected}
+          prescription={selectedPrescription}
           mode="edit"
           patients={patients}
-          doctors={doctors}
         />
       )}
 
-      {selected && (
+      {selectedPrescription && (
         <DeletePrescriptionDialog
           open={showDelete}
           onOpenChange={setShowDelete}
-          prescription={selected}
+          prescription={selectedPrescription}
         />
       )}
 
-      {selected && (
+      {selectedPrescription && (
         <PrescriptionDetailsDialog
           open={showDetails}
           onOpenChange={setShowDetails}
-          prescription={selected}
+          prescription={selectedPrescription}
         />
       )}
     </>

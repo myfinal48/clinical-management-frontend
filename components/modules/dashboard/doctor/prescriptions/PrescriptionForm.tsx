@@ -58,18 +58,22 @@ export function PrescriptionForm({
   const form = useForm<PrescriptionFormData>({
     resolver: zodResolver(prescriptionSchema),
     defaultValues: {
-      diagnostic: prescription?.diagnostic ?? "",
-      recommandations: prescription?.recommandations ?? "",
-      patientId: prescription?.patientId ?? 0,
-      medecinId: prescription?.medecinId ?? 0,
+      diagnostic: "",
+      recommandations: "",
+      patientId: 0,
+      medecinId: 0,
     },
   })
 
   useEffect(() => {
-    if (userId) {
-      form.setValue("medecinId", userId)
+    const resetValues = {
+      diagnostic: prescription?.diagnostic ?? "",
+      recommandations: prescription?.recommandations ?? "",
+      patientId: prescription?.patientId ?? 0,
+      medecinId: userId ?? prescription?.medecinId ?? 0,
     }
-  }, [userId, form])
+    form.reset(resetValues)
+  }, [prescription, userId, form])
 
   const onSubmit = async (data: PrescriptionFormData) => {
       if (mode === "create") {
@@ -124,11 +128,7 @@ export function PrescriptionForm({
                 control={form.control}
                 name="medecinId"
                 render={() => (
-                  <FormItem className="col-span-1 md:col-span-2">
-                    <FormLabel>Médecin</FormLabel>
-                    <div className="h-10 px-3 py-2 border rounded-md bg-muted text-muted-foreground flex items-center w-full">
-                      Médecin connecté
-                    </div>
+                  <FormItem className="col-span-1 md:col-span-2 hidden">
                     <FormMessage />
                   </FormItem>
                 )}
