@@ -4,14 +4,16 @@ import { appointmentService } from "@/services/appointmentService"
 import { getErrorMessage } from "@/types/api-error"
 import type { AppointmentUpdateDTO, AppointmentFilters } from "@/types/appointment"
 import { format } from "date-fns"
+import { AppointmentsCacheKeys } from "@/lib/const"
 
 const QUERY_KEYS = {
-  appointments: ["appointments"] as const,
-  appointment: (id: number) => ["appointments", id] as const,
-  filtered: (filters: AppointmentFilters) => ["appointments", "filtered", filters] as const,
+  appointments: [AppointmentsCacheKeys.Appointments] as const,
+  appointment: (id: number) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Detail, id] as const,
+  filtered: (filters: AppointmentFilters) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered, filters] as const,
+  byDoctor: (doctorId: string) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor, doctorId] as const,
   conflict: (doctor: string, dateTime: string, excludeId?: number) =>
-    ["appointments", "conflict", doctor, dateTime, excludeId] as const,
-  alternatives: (doctor: string, dateTime: string) => ["appointments", "alternatives", doctor, dateTime] as const,
+    [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Conflict, doctor, dateTime, excludeId] as const,
+  alternatives: (doctor: string, dateTime: string) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Alternatives, doctor, dateTime] as const,
 }
 
 export function useAllAppointments() {
@@ -46,6 +48,8 @@ export function useCreateAppointment() {
     mutationFn: appointmentService.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       toast.success("Rendez-vous créé avec succès")
     },
     onError: (error: unknown) => {
@@ -61,6 +65,8 @@ export function useUpdateAppointment() {
     mutationFn: ({ id, data }: { id: number; data: AppointmentUpdateDTO }) => appointmentService.update(id, data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
       toast.success("Rendez-vous modifié avec succès")
     },
@@ -77,6 +83,8 @@ export function useDeleteAppointment() {
     mutationFn: appointmentService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       toast.success("Rendez-vous supprimé avec succès")
     },
     onError: (error: unknown) => {
@@ -93,6 +101,8 @@ export function useCancelAppointment() {
       appointmentService.cancel(id, initiatedBy, reason),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
       toast.success("Rendez-vous annulé avec succès")
     },
@@ -127,6 +137,8 @@ export function useMarkAsCompleted() {
     mutationFn: appointmentService.markAsCompleted,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
       toast.success("Rendez-vous marqué comme terminé")
     },
@@ -143,6 +155,8 @@ export function useMarkAsNoShow() {
     mutationFn: appointmentService.markAsNoShow,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
+      queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
       toast.success("Rendez-vous marqué comme absent")
     },
@@ -152,19 +166,27 @@ export function useMarkAsNoShow() {
   })
 }
 
+export function useAppointmentsByDoctor(doctorId?: string) {
+  return useQuery({
+    queryKey: QUERY_KEYS.byDoctor(doctorId || ""),
+    queryFn: () => appointmentService.getByDoctor(doctorId!),
+    enabled: !!doctorId,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 export function useTodayAppointments() {
   const today = format(new Date(), "yyyy-MM-dd")
   return useQuery({
-    queryKey: ["appointments", "today", today],
+    queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Today, today],
     queryFn: () => appointmentService.getFiltered({ date: today }),
     staleTime: 60 * 1000,
   })
 }
 
-// Fetch total number of appointments using backend pagination metadata
 export function useAppointmentsCount() {
   return useQuery({
-    queryKey: ["appointments", "count"],
+    queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Count],
     queryFn: appointmentService.getCount,
     staleTime: 60 * 1000,
   })

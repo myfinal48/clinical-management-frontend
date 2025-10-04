@@ -5,7 +5,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { MoreHorizontal, Edit, Trash2, AlertCircle, CheckCircle2 } from "lucide-react"
+import { MoreHorizontal, Edit, Trash2, AlertCircle, CheckCircle2, ArrowUp, ArrowDown } from "lucide-react"
 import type { AppointmentResponseDTO } from "@/types/appointment"
 import { AppointmentStatus, AppointmentStatusLabels, AppointmentStatusColors } from "@/types/appointment"
 import { useDeleteAppointment, useCancelAppointment, useMarkAsCompleted } from "@/hooks/useAppointments"
@@ -91,6 +91,17 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
   }, [appointments, query, getDoctorName])
 
   const [page, setPage] = useState(0)
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
+  const toggleDateSort = () => setSortDir((d) => (d === "asc" ? "desc" : "asc"))
+
+  const sortedAppointments = useMemo(() => {
+    const arr = [...filteredAppointments]
+    arr.sort((a, b) => {
+      const diff = new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()
+      return sortDir === "asc" ? diff : -diff
+    })
+    return arr
+  }, [filteredAppointments, sortDir])
   const totalPages = Math.max(1, Math.ceil(filteredAppointments.length / pageSize))
 
   useEffect(() => {
@@ -100,16 +111,26 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
   const pagedAppointments = useMemo(() => {
     const start = page * pageSize
     const end = start + pageSize
-    return filteredAppointments.slice(start, end)
-  }, [filteredAppointments, page, pageSize])
+    return sortedAppointments.slice(start, end)
+  }, [sortedAppointments, page, pageSize])
 
   return (
     <>
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Date</TableHead>
-          <TableHead>Heure</TableHead>
+          <TableHead>
+            <Button variant="ghost" size="sm" className="p-0 h-auto font-medium" onClick={toggleDateSort}>
+              <span className="mr-1">Date</span>
+              {sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+            </Button>
+          </TableHead>
+          <TableHead>
+            <Button variant="ghost" size="sm" className="p-0 h-auto font-medium" onClick={toggleDateSort}>
+              <span className="mr-1">Heure</span>
+              {sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+            </Button>
+          </TableHead>
           <TableHead>Patient</TableHead>
           <TableHead>Médecin</TableHead>
           <TableHead>Salle</TableHead>

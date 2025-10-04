@@ -33,3 +33,14 @@ export const NotificationsCacheKeys = Object.freeze({
     Status: 'status',
     UnreadCount: 'unread-count'
 })
+
+export const AppointmentsCacheKeys = Object.freeze({
+    Appointments: 'appointments',
+    Filtered: 'filtered',
+    ByDoctor: 'by-doctor',
+    Detail: 'detail',
+    Conflict: 'conflict',
+    Alternatives: 'alternatives',
+    Today: 'today',
+    Count: 'count'
+})

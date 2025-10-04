@@ -9,17 +9,24 @@ import type {
 
 export const appointmentService = {
   getAll: async (): Promise<AppointmentResponseDTO[]> => {
-    const response = await apiClient.get("/appointments")
+    const response = await apiClient.get("/appointments?size=100")
+    return response.data.content
+  },
+
+  getByDoctor: async (doctorId: string): Promise<AppointmentResponseDTO[]> => {
+    const response = await apiClient.get(`/appointments?doctor=${doctorId}&size=100`)
     return response.data.content
   },
 
   getFiltered: async (filters: AppointmentFilters): Promise<AppointmentResponseDTO[]> => {
     const params = new URLSearchParams()
 
-    if (filters.doctor) params.append("doctorId", filters.doctor)
+    if (filters.doctor) params.append("doctor", filters.doctor)
     if (filters.date) params.append("date", filters.date)
     if (filters.room) params.append("room", filters.room)
     if (filters.status) params.append("status", filters.status)
+    
+    params.append("size", "100")
 
     const response = await apiClient.get(`/appointments?${params.toString()}`)
     return response.data.content
