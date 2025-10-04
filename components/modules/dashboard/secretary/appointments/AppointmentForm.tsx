@@ -15,7 +15,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
 import { SearchableSelect, type OptionItem } from "@/components/global/searchable-select"
@@ -25,7 +24,6 @@ import { ConflictNotification } from "@/components/modules/dashboard/secretary/a
 import {
   useCreateAppointment,
   useUpdateAppointment,
-  useAlternativeSlots,
   useTimeSlotConflict,
 } from "@/hooks/useAppointments"
 import type { AppointmentResponseDTO } from "@/types/appointment"
@@ -74,7 +72,6 @@ const timeSlots: TimeSlotOption[] = [
 ]
 
 export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel }: Readonly<AppointmentFormProps>) {
-  // Prefill from props for immediate render (edit or slot selection)
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(() => {
     if (appointment) return new Date(appointment.dateTime)
     return selectedSlot?.start
@@ -83,15 +80,12 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
     const d = appointment ? new Date(appointment.dateTime) : selectedSlot?.start
     return d ? format(d, "HH:mm") : ""
   })
-  const [showAlternatives, setShowAlternatives] = useState(false)
   const [checkConflicts, setCheckConflicts] = useState(false)
 
-  // Ensure the chosen time appears in the dropdown even if it's not in the predefined list
   const effectiveTimeSlots = useMemo<TimeSlotOption[]>(() => {
     if (!selectedTime) return timeSlots
     if (timeSlots.some(ts => ts.value === selectedTime)) return timeSlots
     const merged: TimeSlotOption[] = [...timeSlots, { value: selectedTime, label: selectedTime }]
-    // Sort lexicographically which works for HH:mm
     return merged.sort((a, b) => a.value.localeCompare(b.value))
   }, [selectedTime])
 
@@ -106,7 +100,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
     defaultValues: {
       dateTime: appointment?.dateTime ?? "",
       reason: appointment?.reason ?? "",
-      // fallback to appointment.doctor when appointment.doctorId is missing
       doctorId: appointment?.doctorId ?? appointment?.doctor ?? "",
       room: appointment?.room ?? "",
       patientId: appointment?.patientId ?? 0,
@@ -116,10 +109,8 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
   const watchedDoctor = form.watch("doctorId")
   const watchedDateTime = form.watch("dateTime")
 
-  const { data: alternativeSlots } = useAlternativeSlots(watchedDoctor, watchedDateTime)
   const { data: conflictData } = useTimeSlotConflict(watchedDoctor, watchedDateTime, appointment?.id)
 
-  // Keep local selectedTime/selectedDate in sync with the form dateTime (covers edit + any programmatic changes)
   useEffect(() => {
     if (watchedDateTime) {
       const d = new Date(watchedDateTime)
@@ -131,7 +122,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
 
   const { getPatients } = usePatients()
   const patients = getPatients.data || []
-  // Patient select now uses a dropdown; no search input state
 
   useEffect(() => {
     if (selectedSlot && !appointment) {
@@ -149,7 +139,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
       const time = format(date, "HH:mm")
       setSelectedDate(date)
       setSelectedTime(time)
-      // Keep RHF values in sync so watchers and validations see the right state
       form.setValue("dateTime", date.toISOString())
       if (appointment.doctorId || appointment.doctor) {
         form.setValue("doctorId", appointment.doctorId ?? appointment.doctor ?? "")
@@ -204,17 +193,8 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
     }
   }
 
-  const handleAlternativeSelect = (alternativeDateTime: string): void => {
-    const date = new Date(alternativeDateTime)
-    setSelectedDate(date)
-    setSelectedTime(format(date, "HH:mm"))
-    form.setValue("dateTime", alternativeDateTime)
-    setShowAlternatives(false)
-    setCheckConflicts(false)
-  }
 
   const isLoading = createAppointment.isPending || updateAppointment.isPending
-  // Avoid nested ternaries in JSX for readability/lint
   let submitLabel = "Créer"
   if (isLoading) {
     submitLabel = "Enregistrement..."
@@ -424,31 +404,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               )}
             />
 
-            {alternativeSlots && alternativeSlots.length > 0 && (
-              <div className="space-y-2">
-                <Button type="button" variant="outline" onClick={() => setShowAlternatives(!showAlternatives)}>
-                  {showAlternatives ? "Masquer" : "Voir"} les créneaux alternatifs ({alternativeSlots.length})
-                </Button>
-
-                {showAlternatives && (
-                  <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">Créneaux disponibles pour {watchedDoctor} :</p>
-                    <div className="flex flex-wrap gap-2">
-                      {alternativeSlots.map((slot) => (
-                        <Badge
-                          key={slot}
-                          variant="secondary"
-                          className="cursor-pointer hover:bg-primary hover:text-primary-foreground"
-                          onClick={() => handleAlternativeSelect(slot)}
-                        >
-                          {format(new Date(slot), "dd/MM à HH:mm", { locale: fr })}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
 
             <div className="flex justify-end gap-4">
               <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>

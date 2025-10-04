@@ -13,7 +13,6 @@ const QUERY_KEYS = {
   byDoctor: (doctorId: string) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor, doctorId] as const,
   conflict: (doctor: string, dateTime: string, excludeId?: number) =>
     [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Conflict, doctor, dateTime, excludeId] as const,
-  alternatives: (doctor: string, dateTime: string) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Alternatives, doctor, dateTime] as const,
 }
 
 export function useAllAppointments() {
@@ -121,14 +120,6 @@ export function useTimeSlotConflict(doctor: string, dateTime: string, excludeId?
   })
 }
 
-export function useAlternativeSlots(doctor: string, dateTime: string) {
-  return useQuery({
-    queryKey: QUERY_KEYS.alternatives(doctor, dateTime),
-    queryFn: () => appointmentService.getAlternativeSlots(doctor, dateTime),
-    enabled: !!(doctor && dateTime),
-    staleTime: 5 * 60 * 1000, 
-  })
-}
 
 export function useMarkAsCompleted() {
   const queryClient = useQueryClient()

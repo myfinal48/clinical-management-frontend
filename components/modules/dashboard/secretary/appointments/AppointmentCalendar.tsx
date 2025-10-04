@@ -18,6 +18,7 @@ import { Root as VisuallyHidden } from "@radix-ui/react-visually-hidden"
 import { Calendar, User, MapPin, Filter } from "lucide-react"
 
 import { AppointmentForm } from "./AppointmentForm"
+import { BUSINESS_HOURS, SLOT_DURATION, SLOT_LABEL_INTERVAL } from "@/lib/businessHours"
 import { AppointmentDetails } from "./AppointmentDetails"
 import { ConflictNotification } from "./ConflictNotification"
 
@@ -349,10 +350,10 @@ export function AppointmentCalendar() {
             selectMirror={true}
             dayMaxEvents={true}
             weekends={false}
-            slotMinTime="08:00:00"
-            slotMaxTime="19:00:00"
-            slotDuration="00:30:00"
-            slotLabelInterval="01:00:00"
+            slotMinTime={BUSINESS_HOURS.START_TIME_FULL}
+            slotMaxTime={BUSINESS_HOURS.END_TIME_FULL}
+            slotDuration={SLOT_DURATION}
+            slotLabelInterval={SLOT_LABEL_INTERVAL}
             height="auto"
             editable={true}
             droppable={true}
@@ -363,9 +364,9 @@ export function AppointmentCalendar() {
             eventDrop={handleEventDrop}
             eventContent={renderEventContent}
             businessHours={{
-              daysOfWeek: [1, 2, 3, 4, 5],
-              startTime: "08:00",
-              endTime: "18:00",
+              daysOfWeek: BUSINESS_HOURS.DAYS_OF_WEEK,
+              startTime: BUSINESS_HOURS.START,
+              endTime: BUSINESS_HOURS.END,
             }}
             selectConstraint="businessHours"
             eventConstraint="businessHours"
