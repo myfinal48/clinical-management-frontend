@@ -28,6 +28,7 @@ import {
 } from "@/hooks/useAppointments"
 import type { AppointmentResponseDTO } from "@/types/appointment"
 import { usePatients } from "@/hooks/usePatients"
+import type { PatientResponseData } from "@/types/patient"
 import { useStaff } from "@/hooks/useUsers"
 
 const appointmentSchema = z.object({
@@ -234,7 +235,7 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
             <FormField
               name="patientId"
               render={({ field }) => {
-                const options: OptionItem[] = patients.map(p => ({
+                const options: OptionItem[] = patients.map((p: PatientResponseData) => ({
                   value: String(p.id),
                   label: `${p.firstName} ${p.lastName}`
                 }))

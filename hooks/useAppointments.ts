@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { appointmentService } from "@/services/appointmentService"
-import { getErrorMessage } from "@/types/api-error"
+import { ApiError, getErrorMessage } from "@/lib/axios"
 import type { AppointmentUpdateDTO, AppointmentFilters } from "@/types/appointment"
 import { format } from "date-fns"
 import { AppointmentsCacheKeys } from "@/lib/const"
@@ -49,10 +49,11 @@ export function useCreateAppointment() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
-      toast.success("Rendez-vous créé avec succès")
+      toast.success("Succès", { description: "Rendez-vous créé avec succès" })
     },
-    onError: (error: unknown) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de la création du rendez-vous")
+      toast.error("", { description: message })
     },
   })
 }
@@ -67,10 +68,11 @@ export function useUpdateAppointment() {
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
-      toast.success("Rendez-vous modifié avec succès")
+      toast.success("Succès", { description: "Rendez-vous modifié avec succès" })
     },
-    onError: (error: unknown) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de la modification du rendez-vous")
+      toast.error("", { description: message })
     },
   })
 }
@@ -84,10 +86,11 @@ export function useDeleteAppointment() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointments })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
-      toast.success("Rendez-vous supprimé avec succès")
+      toast.success("Succès", { description: "Rendez-vous supprimé avec succès" })
     },
-    onError: (error: unknown) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de la suppression du rendez-vous")
+      toast.error("", { description: message })
     },
   })
 }
@@ -103,10 +106,11 @@ export function useCancelAppointment() {
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
-      toast.success("Rendez-vous annulé avec succès")
+      toast.success("Succès", { description: "Rendez-vous annulé avec succès" })
     },
-    onError: (error: unknown) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de l'annulation du rendez-vous")
+      toast.error("", { description: message })
     },
   })
 }
@@ -131,10 +135,11 @@ export function useMarkAsCompleted() {
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
-      toast.success("Rendez-vous marqué comme terminé")
+      toast.success("Succès", { description: "Rendez-vous marqué comme terminé" })
     },
-    onError: (error: unknown) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de la mise à jour du statut")
+      toast.error("", { description: message })
     },
   })
 }
@@ -149,10 +154,11 @@ export function useMarkAsNoShow() {
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor] })
       queryClient.invalidateQueries({ queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered] })
       queryClient.setQueryData(QUERY_KEYS.appointment(data.id), data)
-      toast.success("Rendez-vous marqué comme absent")
+      toast.success("Succès", { description: "Rendez-vous marqué comme absent" })
     },
-    onError: (error: unknown) => {
-      toast.error(getErrorMessage(error))
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de la mise à jour du statut")
+      toast.error("", { description: message })
     },
   })
 }
