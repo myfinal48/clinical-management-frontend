@@ -4,8 +4,9 @@ import { InvoicesCacheKeys } from "@/lib/const"
 import { Invoice, InvoiceRequestData } from "@/types/invoice"
 import { queryClient } from "@/providers"
 import { toast } from "sonner"
-import { ApiError } from "@/types"
 import { Patient } from "@/types/patient"
+import { ApiError, getErrorMessage } from "@/lib/axios"
+
 
 export const useInvoices = ({ patientId }: { patientId?: Patient['id'] }) => {
   const getInvoices = useQuery({
@@ -56,11 +57,11 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
       queryClient.invalidateQueries({
         queryKey: [InvoicesCacheKeys.Invoices],
       })
+      toast.success("Succès", { description: "Facture créée avec succès" })
     },
     onError: (error: ApiError) => {
-      toast.error("Erreur", {
-        description: error.response?.data?.message ?? "Impossible de créer la facture",
-      })
+      const message = getErrorMessage(error, "Échec de la création de la facture")
+      toast.error("", { description: message })
     },
   })
 
@@ -71,20 +72,26 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
       queryClient.invalidateQueries({
         queryKey: [InvoicesCacheKeys.Invoices],
       })
+      toast.success("Succès", { description: "Facture mise à jour avec succès" })
     },
     onError: (error: ApiError) => {
-      toast.error("Erreur", {
-        description: error.response?.data?.message ?? "Impossible de mettre à jour la facture",
-      })
+      const message = getErrorMessage(error, "Échec de la mise à jour de la facture")
+      toast.error("", { description: message })
     },
   })
 
   const deleteInvoice = useMutation({
     mutationFn: (id: Invoice['id']) => invoiceService.delete(id),
-    onSuccess: () =>
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [InvoicesCacheKeys.Invoices],
-      }),
+      })
+      toast.success("Succès", { description: "Facture supprimée avec succès" })
+    },
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec de la suppression de la facture")
+      toast.error("", { description: message })
+    },
   })
 
   const payInvoice = useMutation({
@@ -99,7 +106,12 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
       queryClient.invalidateQueries({
         queryKey: [InvoicesCacheKeys.Unpaid]
       });
-    }
+      toast.success("Succès", { description: "Facture payée avec succès" })
+    },
+    onError: (error: ApiError) => {
+      const message = getErrorMessage(error, "Échec du paiement de la facture")
+      toast.error("", { description: message })
+    },
   })
 
   const getInvoice = useQuery({
@@ -111,9 +123,8 @@ export const useInvoice = ({ invoiceId }: { invoiceId?: Invoice['id'] }) => {
   const downloadInvoicePdf = useMutation({
     mutationFn: (id: Invoice['id']) => invoiceService.downloadPdf(id),
     onError: (error: ApiError) => {
-      toast.error("Erreur", {
-        description: error.response?.data?.message ?? "Impossible de télécharger le PDF",
-      })
+      const message = getErrorMessage(error, "Échec du téléchargement du PDF")
+      toast.error("Erreur", { description: message })
     },
   })
 

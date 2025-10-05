@@ -94,7 +94,6 @@ export function AppointmentCalendar() {
     [doctors, doctorsLoading]
   )
 
-  // Safely resolve the doctor identifier from an appointment (some data may provide doctorId or doctor)
   const resolveDoctorId = useCallback((a: AppointmentResponseDTO): string => {
     const id = a.doctorId || a.doctor
     return id ? String(id) : ""
@@ -162,22 +161,17 @@ export function AppointmentCalendar() {
         dateTime: newDateTime.toISOString(),
         show: true,
       })
-      try {
-        await updateAppointment.mutateAsync({
-          id: appointment.id,
-          data: {
-            dateTime: newDateTime.toISOString(),
-            reason: appointment.reason,
-            doctorId: resolveDoctorId(appointment),
-            room: appointment.room,
-            patientId: appointment.patientId,
-            status: appointment.status,
-          },
-        })
-      } catch (error: unknown) {
-        dropInfo.revert()
-        console.error("Event drop error:", error)
-      }
+      await updateAppointment.mutateAsync({
+        id: appointment.id,
+        data: {
+          dateTime: newDateTime.toISOString(),
+          reason: appointment.reason,
+          doctorId: resolveDoctorId(appointment),
+          room: appointment.room,
+          patientId: appointment.patientId,
+          status: appointment.status,
+        },
+      })
     },
     [updateAppointment, resolveDoctorId]
   )
@@ -399,6 +393,7 @@ export function AppointmentCalendar() {
                 setIsFormOpen(true)
               }}
               onClose={() => setIsDetailsOpen(false)}
+              isUpdateAppointment={updateAppointment.isPending}
             />
           )}
         </DialogContent>

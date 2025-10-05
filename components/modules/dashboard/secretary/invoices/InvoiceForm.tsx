@@ -10,7 +10,6 @@ import { usePatients } from '@/hooks/usePatients';
 import { Invoice, InvoiceRequestData } from '@/types/invoice';
 import { useForm, Controller } from 'react-hook-form';
 import { SelectWithSearch } from '@/components/ui/select-with-search';
-import { toast } from 'sonner';
 
 interface InvoiceFormProps {
   open: boolean;
@@ -44,20 +43,9 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ open, onOpenChange, in
 
   const onSubmit = (data: InvoiceRequestData) => {
     if (isEdit && invoice) {
-      updateInvoice.mutate({ id: invoice.id, data }, {
-        onSuccess: () => {
-          toast.success('Facture mise à jour avec succès');
-          onOpenChange(false);
-        }
-      });
+      updateInvoice.mutate({ id: invoice.id, data });
     } else {
-      createInvoice.mutate({ data }, {
-        onSuccess: () => {
-          toast.success('Facture créée avec succès');
-          onOpenChange(false);
-          reset({ patientId: undefined, amount: 0, description: '' });
-        }
-      });
+      createInvoice.mutate({ data });
     }
   };
 

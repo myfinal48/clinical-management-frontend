@@ -15,7 +15,7 @@ import {
   SelectItem
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { SubmitButton } from '@/components/global/submit-button';
+import { SubmitButton } from '@/components/global';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 
 const patientSchema = z.object({
@@ -31,7 +31,7 @@ const patientSchema = z.object({
   address: z.string().min(1, "L'adresse est requise").min(5, "L'adresse doit contenir au moins 5 caractères"),
   phoneNumber: z.string()
     .min(1, "Le téléphone est requis")
-    .regex(/^(6[0-9]{8}|\+2376[0-9]{8})$/, "Format de téléphone camerounais invalide (ex: 6XXXXXXXX ou +2376XXXXXXXX)"),
+    .regex(/^(6\d{8}|\+2376\d{8}|\+235\d{8})$/, "Format de téléphone camerounais| ou tchad invalide (ex: 6XXXXXXXX ou +2376XXXXXXXX ou +235XXXXXXXX)"),
   email: z.string()
     .min(1, "L'email est requis")
     .email("Format d'email invalide")
@@ -239,7 +239,8 @@ export function PatientForm({ initialData, onSubmit, onError, loading }: Readonl
         <DialogFooter>
           <SubmitButton 
             loading={isLoading} 
-            label={isLoading ? 'Enregistrement...' : 'Enregistrer'} 
+            label="Enregistrer"
+            showSpinnerOnly
             disabled={!form.formState.isValid || isLoading}
           />
         </DialogFooter>

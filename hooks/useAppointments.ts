@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useMutation } from "@tanstack/react-query"
+import { queryClient } from "@/providers"
 import { toast } from "sonner"
 import { appointmentService } from "@/services/appointmentService"
 import { ApiError, getErrorMessage } from "@/lib/axios"
@@ -41,8 +42,6 @@ export function useAppointment(id: number) {
 }
 
 export function useCreateAppointment() {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: appointmentService.create,
     onSuccess: () => {
@@ -59,8 +58,6 @@ export function useCreateAppointment() {
 }
 
 export function useUpdateAppointment() {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: AppointmentUpdateDTO }) => appointmentService.update(id, data),
     onSuccess: (data) => {
@@ -78,8 +75,6 @@ export function useUpdateAppointment() {
 }
 
 export function useDeleteAppointment() {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: appointmentService.delete,
     onSuccess: () => {
@@ -96,8 +91,6 @@ export function useDeleteAppointment() {
 }
 
 export function useCancelAppointment() {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: ({ id, initiatedBy, reason }: { id: number; initiatedBy: string; reason?: string }) =>
       appointmentService.cancel(id, initiatedBy, reason),
@@ -126,8 +119,6 @@ export function useTimeSlotConflict(doctor: string, dateTime: string, excludeId?
 
 
 export function useMarkAsCompleted() {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: appointmentService.markAsCompleted,
     onSuccess: (data) => {
@@ -145,8 +136,6 @@ export function useMarkAsCompleted() {
 }
 
 export function useMarkAsNoShow() {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: appointmentService.markAsNoShow,
     onSuccess: (data) => {

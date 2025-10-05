@@ -18,7 +18,7 @@ export function PaginationControls({
   currentPage,
   totalPages,
   onPageChange,
-}: PaginationControlsProps) {
+}: Readonly<PaginationControlsProps>) {
   const getVisiblePages = () => {
     const delta = 2
     const range = []
@@ -34,7 +34,7 @@ export function PaginationControls({
 
     if (range[0] > 0) {
       if (range[0] > 1) {
-        rangeWithDots.push(0, -1) // -1 represents ellipsis
+        rangeWithDots.push(0, -1)
       } else {
         rangeWithDots.push(0)
       }
@@ -44,7 +44,7 @@ export function PaginationControls({
 
     if (range[range.length - 1] < totalPages - 1) {
       if (range[range.length - 1] < totalPages - 2) {
-        rangeWithDots.push(-1, totalPages - 1) // -1 represents ellipsis
+        rangeWithDots.push(-1, totalPages - 1)
       } else {
         rangeWithDots.push(totalPages - 1)
       }
@@ -54,7 +54,7 @@ export function PaginationControls({
   }
 
   return (
-    <Pagination>
+    <Pagination className="flex items-center justify-end mt-4">
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious

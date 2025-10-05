@@ -2,25 +2,25 @@
 
 import { format } from "date-fns"
 import { fr } from "date-fns/locale"
-import { Calendar, Clock, User, MapPin, FileText, AlertCircle, Edit, Trash2 } from "lucide-react"
+import { Calendar, Clock, User, MapPin, FileText, AlertCircle } from "lucide-react"
 import React from "react"
-
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import { ButtonGroup } from "@/components/ui/button-group"
 
 import { useDeleteAppointment, useCancelAppointment, useMarkAsCompleted } from "@/hooks/useAppointments"
 import { useStaffMember } from "@/hooks/useUsers"
 import type { AppointmentResponseDTO } from "@/types/appointment"
 import { AppointmentStatus, AppointmentStatusLabels, AppointmentStatusColors } from "@/types/appointment"
+import { SubmitButton } from "@/components/global"
 
 interface AppointmentDetailsProps {
   appointment: AppointmentResponseDTO
   onEdit: () => void
   onClose: () => void
+  isUpdateAppointment: boolean
 }
-
-export function AppointmentDetails({ appointment, onEdit, onClose }: Readonly<AppointmentDetailsProps>) {
+export function AppointmentDetails({ appointment, onEdit, onClose, isUpdateAppointment }: Readonly<AppointmentDetailsProps>) {
   const deleteAppointment = useDeleteAppointment()
   const cancelAppointment = useCancelAppointment()
   const markAsCompleted = useMarkAsCompleted()
@@ -60,20 +60,20 @@ export function AppointmentDetails({ appointment, onEdit, onClose }: Readonly<Ap
   const canEdit = appointment.status === "SCHEDULED"
 
   return (
-    <div className="space-y-8 p-4 md:p-8 rounded-2xl shadow-2xl bg-white max-w-xl mx-auto animate-fade-in">
-      <div className="flex items-center justify-between mb-4">
+    <div className="space-y-8 p-4 md:p-8 rounded-2xl shadow-2xl bg-white w-full max-w-2xl mx-auto animate-fade-in">
+      <div className="flex items-center justify-between mb-4 mr-4">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-blue-100 rounded-xl shadow-sm">
-            <Calendar className="h-6 w-6 text-blue-600" />
+            <Calendar className="h-4 w-4 text-blue-600" />
           </div>
           <div>
-            <h3 className="font-bold text-2xl leading-tight">Rendez-vous #{appointment.id}</h3>
-            <p className="text-base text-muted-foreground font-medium">
+            <h3 className="font-bold text-xl leading-tight">Rendez-vous #{appointment.id}</h3>
+            <p className="text-sm text-muted-foreground font-medium">
               {format(appointmentDate, "EEEE dd MMMM yyyy", { locale: fr })}
             </p>
           </div>
         </div>
-        <Badge className={`px-4 py-1 text-base rounded-full font-semibold shadow ${AppointmentStatusColors[appointment.status as AppointmentStatus]}`}>{AppointmentStatusLabels[appointment.status as AppointmentStatus]}</Badge>
+        <Badge className={`px-4 py-1 text-xs rounded-full font-semibold ${AppointmentStatusColors[appointment.status as AppointmentStatus]}`}>{AppointmentStatusLabels[appointment.status as AppointmentStatus]}</Badge>
       </div>
 
       <Separator />
@@ -93,7 +93,6 @@ export function AppointmentDetails({ appointment, onEdit, onClose }: Readonly<Ap
             <div>
               <p className="font-semibold">Patient</p>
               <p className="text-base text-muted-foreground">{appointment.patientName}</p>
-              <p className="text-xs text-gray-400">ID: {appointment.patientId}</p>
             </div>
           </div>
         </div>
@@ -146,47 +145,43 @@ export function AppointmentDetails({ appointment, onEdit, onClose }: Readonly<Ap
         </div>
       )}
 
-      <Separator />
+      <Separator className="mt-0" />
 
-      <div className="flex flex-col sm:flex-row flex-wrap items-center justify-end gap-3 mt-2">
-        <Button
-          onClick={onEdit}
-          variant="outline"
-          className="flex items-center gap-2 bg-white border border-gray-300 px-5 py-2 text-base font-semibold hover:bg-gray-50 shadow-md cursor-pointer min-w-[120px]"
-        >
-          <Edit className="h-4 w-4" />
-          Modifier
-        </Button>
-
-        <Button
-          onClick={handleDelete}
-          variant="destructive"
-          className="flex items-center gap-2 px-5 py-2 text-base font-semibold shadow-md hover:scale-105 transition cursor-pointer min-w-[120px]"
-        >
-          <Trash2 className="h-4 w-4" />
-          Supprimer
-        </Button>
-
-        {canCancel && (
-          <Button
-            onClick={handleCancel}
+      <div className="flex justify-center">
+        <ButtonGroup aria-label="Actions du rendez-vous" className="mt-0">
+          <SubmitButton
+            onClick={onEdit}
             variant="outline"
-            className="flex items-center gap-2 bg-white border border-gray-300 px-5 py-2 text-base font-semibold hover:bg-gray-50 shadow-md cursor-pointer min-w-[120px]"
-          >
-            <AlertCircle className="h-4 w-4" />
-            Annuler
-          </Button>
-        )}
-
-        {canEdit && (
-          <Button
-            onClick={handleMarkAsCompleted}
-            variant="secondary"
-            className="flex items-center gap-2 px-5 py-2 text-base font-semibold shadow-md hover:scale-105 transition cursor-pointer min-w-[120px]"
-          >
-            ✓ terminé
-          </Button>
-        )}
+            loading={isUpdateAppointment}
+            label="Modifier"
+            showSpinnerOnly
+          />
+          {canCancel && (
+            <SubmitButton
+              onClick={handleCancel}
+              variant="outline"
+              loading={cancelAppointment.isPending}
+              label="Annuler"
+              showSpinnerOnly
+            />
+          )}
+          {canEdit && (
+            <SubmitButton
+              onClick={handleMarkAsCompleted}
+              variant="secondary"
+              loading={markAsCompleted.isPending}
+              label="✓ terminé"
+              showSpinnerOnly
+            />
+          )}
+          <SubmitButton
+            onClick={handleDelete}
+            variant="destructive"
+            loading={deleteAppointment.isPending}
+            label="Supprimer"
+            showSpinnerOnly
+          />
+        </ButtonGroup>
       </div>
     </div>    
   )

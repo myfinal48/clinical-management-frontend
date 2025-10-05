@@ -18,7 +18,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
 import { SearchableSelect, type OptionItem } from "@/components/global/searchable-select"
-import { toast } from "sonner"
 
 import { ConflictNotification } from "@/components/modules/dashboard/secretary/appointments/ConflictNotification"
 import {
@@ -30,6 +29,7 @@ import type { AppointmentResponseDTO } from "@/types/appointment"
 import { usePatients } from "@/hooks/usePatients"
 import type { PatientResponseData } from "@/types/patient"
 import { useStaff } from "@/hooks/useUsers"
+import { SubmitButton } from "@/components/global"
 
 const appointmentSchema = z.object({
   dateTime: z.string().min(1, "La date et l'heure sont requises"),
@@ -161,8 +161,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
       setCheckConflicts(true)
       return
     }
-
-    try {
       const apiData = {
         ...data,
         doctorId: data.doctorId,
@@ -174,12 +172,6 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
         await createAppointment.mutateAsync(apiData)
       }
       onSuccess?.()
-    } catch (error: unknown) {
-      console.error("Form submission error:", error)
-      toast.error("Échec de l'enregistrement du rendez-vous", {
-        description: error instanceof Error ? error.message : "Une erreur inattendue est survenue. Veuillez réessayer."
-      })
-    }
   }
 
   const handleDateTimeChange = (date: Date, time: string): void => {
@@ -410,9 +402,7 @@ export function AppointmentForm({ appointment, selectedSlot, onSuccess, onCancel
               <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
                 Annuler
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {submitLabel}
-              </Button>
+              <SubmitButton showSpinnerOnly loading={isLoading} label={submitLabel} disabled={isLoading} />
             </div>
           </form>
         </Form>
