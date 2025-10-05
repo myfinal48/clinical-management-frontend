@@ -33,7 +33,7 @@ export interface AppointmentUpdateDTO {
 }
 
 export interface AppointmentFilters {
-  doctor?: string
+  doctorId?: string
   date?: string
   room?: string
   status?: string

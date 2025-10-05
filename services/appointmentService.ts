@@ -8,27 +8,54 @@ import type {
 } from "@/types/appointment"
 
 const BASE_URL = "/appointments"
+const DEFAULT_PAGE_SIZE = Number(process.env.NEXT_PUBLIC_DEFAULT_PAGE_SIZE ?? 100)
+
+type PageableOptions = {
+  page?: number
+  size?: number
+  sort?: string
+}
 
 export const appointmentService = {
-  getAll: async (): Promise<AppointmentResponseDTO[]> => {
-    const response = await apiClient.get(`${BASE_URL}?size=100`)
-    return response.data.content
-  },
-
-  getByDoctor: async (doctorId: string): Promise<AppointmentResponseDTO[]> => {
-    const response = await apiClient.get(`${BASE_URL}?doctor=${doctorId}&size=100`)
-    return response.data.content
-  },
-
-  getFiltered: async (filters: AppointmentFilters): Promise<AppointmentResponseDTO[]> => {
+  /**
+   * Get all appointments with optional pagination
+   */
+  getAll: async (options?: PageableOptions): Promise<AppointmentResponseDTO[]> => {
     const params = new URLSearchParams()
+    params.set("size", String(options?.size ?? DEFAULT_PAGE_SIZE))
+    if (options?.page !== undefined) params.set("page", String(options.page))
+    if (options?.sort) params.set("sort", options.sort)
+    
+    const response = await apiClient.get(`${BASE_URL}?${params.toString()}`)
+    return response.data.content
+  },
 
-    if (filters.doctor) params.append("doctor", filters.doctor)
+  /**
+   * Get appointments for a specific doctor using the dedicated endpoint
+   */
+  getByDoctor: async (doctorId: string, options?: PageableOptions): Promise<AppointmentResponseDTO[]> => {
+    const params = new URLSearchParams()
+    params.set("size", String(options?.size ?? DEFAULT_PAGE_SIZE))
+    if (options?.page !== undefined) params.set("page", String(options.page))
+    if (options?.sort) params.set("sort", options.sort)
+    
+    const response = await apiClient.get(`${BASE_URL}/doctor/${doctorId}?${params.toString()}`)
+    return response.data.content
+  },
+
+  /**
+   * Get filtered appointments with clean parameter handling
+   */
+  getFiltered: async (filters: AppointmentFilters, options?: PageableOptions): Promise<AppointmentResponseDTO[]> => {
+    const params = new URLSearchParams()
+    params.set("size", String(options?.size ?? DEFAULT_PAGE_SIZE))
+    if (options?.page !== undefined) params.set("page", String(options.page))
+    if (options?.sort) params.set("sort", options.sort)
+
+    if (filters.doctorId) params.append("doctorId", filters.doctorId)
     if (filters.date) params.append("date", filters.date)
     if (filters.room) params.append("room", filters.room)
     if (filters.status) params.append("status", filters.status)
-    
-    params.append("size", "100")
 
     const response = await apiClient.get(`${BASE_URL}?${params.toString()}`)
     return response.data.content
@@ -60,9 +87,9 @@ export const appointmentService = {
     return response.data
   },
 
-  checkTimeSlotConflict: async (doctor: string, dateTime: string, excludeId?: number): Promise<TimeSlotConflict> => {
+  checkTimeSlotConflict: async (doctorId: string, dateTime: string, excludeId?: number): Promise<TimeSlotConflict> => {
     const params = new URLSearchParams({
-      doctor,
+      doctorId,
       dateTime,
     })
 

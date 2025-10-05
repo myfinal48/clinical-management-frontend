@@ -16,7 +16,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, action }: Readonly<EmptyStateProps>) {
   return (
-    <Card className="flex flex-col items-center justify-center py-12 px-4 text-center bg-background/80">
+    <Card className="flex flex-col items-center justify-center py-12 px-4 text-center border-0 shadow-none">
       <CardContent className="flex flex-col items-center">
         <Icon className="h-10 w-10 mb-4 text-muted-foreground" />
         <h2 className="text-xl font-semibold mb-2">{title}</h2>

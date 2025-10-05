@@ -3,23 +3,24 @@ import { queryClient } from "@/providers"
 import { toast } from "sonner"
 import { appointmentService } from "@/services/appointmentService"
 import { ApiError, getErrorMessage } from "@/lib/axios"
-import type { AppointmentUpdateDTO, AppointmentFilters } from "@/types/appointment"
+import type { AppointmentUpdateDTO, AppointmentFilters, AppointmentResponseDTO } from "@/types/appointment"
 import { format } from "date-fns"
 import { AppointmentsCacheKeys } from "@/lib/const"
+import { useMemo } from "react"
 
 const QUERY_KEYS = {
   appointments: [AppointmentsCacheKeys.Appointments] as const,
   appointment: (id: number) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Detail, id] as const,
   filtered: (filters: AppointmentFilters) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Filtered, filters] as const,
   byDoctor: (doctorId: string) => [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.ByDoctor, doctorId] as const,
-  conflict: (doctor: string, dateTime: string, excludeId?: number) =>
-    [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Conflict, doctor, dateTime, excludeId] as const,
+  conflict: (doctorId: string, dateTime: string, excludeId?: number) =>
+    [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Conflict, doctorId, dateTime, excludeId] as const,
 }
 
 export function useAllAppointments() {
   return useQuery({
     queryKey: QUERY_KEYS.appointments,
-    queryFn: appointmentService.getAll,
+    queryFn: () => appointmentService.getAll(),
     staleTime: 5 * 60 * 1000, 
   })
 }
@@ -108,11 +109,11 @@ export function useCancelAppointment() {
   })
 }
 
-export function useTimeSlotConflict(doctor: string, dateTime: string, excludeId?: number) {
+export function useTimeSlotConflict(doctorId: string, dateTime: string, excludeId?: number) {
   return useQuery({
-    queryKey: QUERY_KEYS.conflict(doctor, dateTime, excludeId),
-    queryFn: () => appointmentService.checkTimeSlotConflict(doctor, dateTime, excludeId),
-    enabled: !!(doctor && dateTime),
+    queryKey: QUERY_KEYS.conflict(doctorId, dateTime, excludeId),
+    queryFn: () => appointmentService.checkTimeSlotConflict(doctorId, dateTime, excludeId),
+    enabled: !!(doctorId && dateTime),
     staleTime: 0,
   })
 }
@@ -165,7 +166,7 @@ export function useTodayAppointments() {
   const today = format(new Date(), "yyyy-MM-dd")
   return useQuery({
     queryKey: [AppointmentsCacheKeys.Appointments, AppointmentsCacheKeys.Today, today],
-    queryFn: () => appointmentService.getFiltered({ date: today }),
+    queryFn: () => appointmentService.getFiltered({date: today}),
     staleTime: 60 * 1000,
   })
 }
@@ -176,4 +177,99 @@ export function useAppointmentsCount() {
     queryFn: appointmentService.getCount,
     staleTime: 60 * 1000,
   })
+}
+
+type DoctorAppointmentFilters = {
+  doctorId?: string
+  dateFilter?: string
+  statusFilter?: string
+  searchQuery?: string
+}
+
+export function useDoctorAppointments(filters: DoctorAppointmentFilters) {
+  const { doctorId, dateFilter, statusFilter, searchQuery } = filters
+
+  const backendFilters = useMemo(() => ({
+    doctorId,
+    ...(dateFilter && { date: dateFilter }),
+    ...(statusFilter && statusFilter !== "ALL" && { status: statusFilter })
+  }), [doctorId, dateFilter, statusFilter])
+
+  const { data: backendFiltered, isPending: isLoadingFiltered } = useFilteredAppointments(backendFilters)
+  const { data: allAppointments, isPending: isLoadingAll } = useAllAppointments()
+  
+  const appointments = useMemo(() => {
+    console.log('Debug - doctorId:', doctorId, 'backendFiltered:', backendFiltered?.length, 'allAppointments:', allAppointments?.length)
+    
+    if (backendFiltered && backendFiltered.length > 0) {
+      console.log('Using backend filtered results:', backendFiltered.length)
+      return backendFiltered
+    }
+    
+    if (!allAppointments || !doctorId) {
+      console.log('No appointments or doctorId available')
+      return []
+    }
+    
+    console.log('Filtering client-side. Sample appointment doctor fields:', 
+      allAppointments.slice(0, 3).map(a => ({ id: a.id, doctor: a.doctor, doctorType: typeof a.doctor })))
+    
+    const filtered = allAppointments.filter(appointment => {
+      const doctorMatch = String(appointment.doctor) === String(doctorId) || 
+                         appointment.doctor === doctorId?.toString()
+      
+      const dateMatch = !dateFilter || 
+                       new Date(appointment.dateTime).toISOString().split("T")[0] === dateFilter
+      
+      const statusMatch = !statusFilter || statusFilter === "ALL" || 
+                         appointment.status === statusFilter
+      
+      if (doctorMatch) {
+        console.log('Found matching appointment:', appointment.id, 'doctor:', appointment.doctor)
+      }
+      
+      return doctorMatch && dateMatch && statusMatch
+    })
+    
+    console.log('Client-side filtered results:', filtered.length)
+    return filtered
+  }, [backendFiltered, allAppointments, doctorId, dateFilter, statusFilter])
+  
+  const searchFilteredAppointments = useMemo(() => {
+    if (!appointments) return []
+    
+    return appointments.filter((appointment: AppointmentResponseDTO) => {
+      const matchesSearch =
+        !searchQuery ||
+        appointment.patientName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        appointment.reason?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        appointment.room?.toLowerCase().includes(searchQuery.toLowerCase())
+
+      return matchesSearch
+    })
+  }, [appointments, searchQuery])
+
+  const appointmentStats = useMemo(() => {
+    if (!appointments) return { total: 0, scheduled: 0, completed: 0, cancelled: 0 }
+    
+    return {
+      total: appointments.length,
+      scheduled: appointments.filter((a: AppointmentResponseDTO) => a.status === 'SCHEDULED').length,
+      completed: appointments.filter((a: AppointmentResponseDTO) => a.status === 'COMPLETED').length,
+      cancelled: appointments.filter((a: AppointmentResponseDTO) => ['CANCELLED', 'LATE_CANCELLED', 'CLINIC_CANCELLED'].includes(a.status)).length,
+    }
+  }, [appointments])
+
+  const isLoading = isLoadingFiltered || isLoadingAll
+  const hasAppointments = !isLoading && Array.isArray(searchFilteredAppointments) && searchFilteredAppointments.length > 0
+  const hasAnyAppointments = !isLoading && Array.isArray(appointments) && appointments.length > 0
+
+  return {
+    appointments: searchFilteredAppointments,
+    allAppointments: appointments,
+    appointmentStats,
+    isLoading,
+    hasAppointments,
+    hasAnyAppointments
+  }
 }

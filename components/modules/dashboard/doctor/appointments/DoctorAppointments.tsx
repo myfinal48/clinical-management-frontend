@@ -1,18 +1,18 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { useAppointmentsByDoctor } from "@/hooks/useAppointments"
+import { useDoctorAppointments } from "@/hooks/useAppointments"
 import { useAuth } from "@/hooks/useAuth"
 import { AppointmentsTable } from "@/components/modules/dashboard/secretary/appointments/AppointmentsTable"
 import { EmptyState } from "@/components/global"
-import { AppointmentsLoading } from "@/components/modules/dashboard/secretary/appointments/AppointmentsLoading"
+import { LoadingContent } from "@/components/global"
 import { Calendar, Search, Filter } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
-import type { AppointmentResponseDTO } from "@/types/appointment"
+import { Button } from "@/components/ui/button"
 
 export function DoctorAppointments() {
   const { userId } = useAuth()
@@ -24,50 +24,18 @@ export function DoctorAppointments() {
   const isTodayActive = dateFilter === todayStr
   const toggleToday = () => setDateFilter((prev) => (prev === todayStr ? "" : todayStr))
 
-  const { data: appointments, isLoading, error } = useAppointmentsByDoctor(userId?.toString())
-  const filteredAppointments = useMemo(() => {
-    if (!appointments) return []
-    
-    return appointments.filter((appointment: AppointmentResponseDTO) => {
-      const matchesSearch =
-        !searchQuery ||
-        appointment.patientName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        appointment.reason?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        appointment.room?.toLowerCase().includes(searchQuery.toLowerCase())
-
-      const matchesStatus = !statusFilter || statusFilter === "ALL" || appointment.status === statusFilter
-
-      const matchesDate =
-        !dateFilter || new Date(appointment.dateTime).toISOString().split("T")[0] === dateFilter
-
-      return matchesSearch && matchesStatus && matchesDate
-    })
-  }, [appointments, searchQuery, statusFilter, dateFilter])
-
-  const appointmentStats = useMemo(() => {
-    if (!appointments) return { total: 0, scheduled: 0, completed: 0, cancelled: 0 }
-    
-    return {
-      total: appointments.length,
-      scheduled: appointments.filter(a => a.status === 'SCHEDULED').length,
-      completed: appointments.filter(a => a.status === 'COMPLETED').length,
-      cancelled: appointments.filter(a => ['CANCELLED', 'LATE_CANCELLED', 'CLINIC_CANCELLED'].includes(a.status)).length,
-    }
-  }, [appointments])
-
-  if (isLoading) return <AppointmentsLoading />
-
-  if (error) {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold mb-4">Mes rendez-vous</h1>
-        <div className="text-destructive">Erreur lors du chargement des rendez-vous.</div>
-      </div>
-    )
-  }
-
-  const hasAppointments = Array.isArray(filteredAppointments) && filteredAppointments.length > 0
-  const hasAnyAppointments = Array.isArray(appointments) && appointments.length > 0
+  const {
+    appointments,
+    appointmentStats,
+    isLoading,
+    hasAppointments,
+    hasAnyAppointments
+  } = useDoctorAppointments({
+    doctorId: userId?.toString(),
+    dateFilter,
+    statusFilter,
+    searchQuery
+  })
 
   const clearFilters = () => {
     setSearchQuery("")
@@ -133,49 +101,60 @@ export function DoctorAppointments() {
             />
             
             {(searchQuery || (statusFilter && statusFilter !== "ALL") || dateFilter) && (
-              <button
+              <Button
                 onClick={clearFilters}
-                className="px-3 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                variant="outline"
               >
                 Effacer
-              </button>
+              </Button>
             )}
           </div>
           
           {/* Results count */}
           {hasAnyAppointments && (
             <p className="text-sm text-muted-foreground mb-4">
-              {filteredAppointments.length} rendez-vous trouvé{filteredAppointments.length > 1 ? 's' : ''}
-              {(searchQuery || (statusFilter && statusFilter !== "ALL") || dateFilter) && ` sur ${appointments?.length} au total`}
+              {appointments.length} rendez-vous trouvé{appointments.length > 1 ? 's' : ''}
+              {(searchQuery || (statusFilter && statusFilter !== "ALL") || dateFilter) && ` filtré${appointments.length !== appointmentStats.total ? 's' : ''}`}
             </p>
           )}
         </CardContent>
       </Card>
       
-      {/* Appointments Table */}
-      {hasAppointments ? (
-        <AppointmentsTable
-          appointments={filteredAppointments}
-          query=""
-          allowEdit={false}
-          allowCancel={true}
-          allowComplete={true}
-          allowDelete={false}
-          initiatedBy="DOCTOR"
-        />
-      ) : hasAnyAppointments ? (
-        <EmptyState 
-          icon={Filter} 
-          title="Aucun résultat" 
-          description="Aucun rendez-vous ne correspond à vos critères de recherche." 
-        />
-      ) : (
-        <EmptyState 
-          icon={Calendar} 
-          title="Aucun rendez-vous" 
-          description="Vous n'avez aucun rendez-vous programmé." 
-        />
-      )}
+      {/* Appointments Table - Always present */}
+      <Card>
+        <CardContent className="p-0">
+          {hasAppointments ? (
+            <AppointmentsTable
+              appointments={appointments}
+              query=""
+              allowEdit={false}
+              allowCancel={true}
+              allowComplete={true}
+              allowDelete={false}
+              initiatedBy="DOCTOR"
+              isLoading={isLoading}
+            />
+          ) : isLoading ? (
+            <LoadingContent loadingText="Chargement de vos rendez-vous..." />
+          ) : hasAnyAppointments ? (
+            <EmptyState 
+              icon={Filter} 
+              title="Aucun résultat" 
+              description="Aucun rendez-vous ne correspond à vos critères de recherche."
+              action={{
+                label: "Effacer les filtres",
+                onClick: clearFilters
+              }}
+            />
+          ) : (
+            <EmptyState 
+              icon={Calendar} 
+              title="Aucun rendez-vous" 
+              description="Vous n'avez aucun rendez-vous programmé."
+            />
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

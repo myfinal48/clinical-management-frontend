@@ -45,7 +45,7 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
   const handleDoctorChange = (doctor: string) => {
     onFiltersChange({
       ...filters,
-      doctor: doctor === DOCTOR_FILTER_ALL ? undefined : doctor,
+      doctorId: doctor === DOCTOR_FILTER_ALL ? undefined : doctor,
     })
   }
 
@@ -78,7 +78,7 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
             <User className="h-4 w-4" />
             Médecin
           </label>
-          <Select value={filters.doctor ?? DOCTOR_FILTER_ALL} onValueChange={handleDoctorChange}>
+          <Select value={filters.doctorId ?? DOCTOR_FILTER_ALL} onValueChange={handleDoctorChange}>
             <SelectTrigger>
               <SelectValue placeholder={doctorsLoading ? "Chargement..." : "Tous les médecins"} />
             </SelectTrigger>
@@ -151,10 +151,10 @@ export function AppointmentFiltersComponent({ filters, onFiltersChange, onSearch
           <div className="space-y-2">
             <label className="text-sm font-medium">Filtres actifs:</label>
             <div className="flex flex-wrap gap-2">
-              {filters.doctor && (
+              {filters.doctorId && (
                 <Badge variant="secondary" className="flex items-center gap-1">
                   <User className="h-3 w-3" />
-                  {filters.doctor}
+                  {filters.doctorId}
                   <X
                     className="h-3 w-3 cursor-pointer hover:text-destructive"
                     onClick={() => handleDoctorChange(DOCTOR_FILTER_ALL)}

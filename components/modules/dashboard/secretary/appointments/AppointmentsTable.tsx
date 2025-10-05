@@ -11,22 +11,24 @@ import { AppointmentStatus, AppointmentStatusLabels, AppointmentStatusColors } f
 import { useDeleteAppointment, useCancelAppointment, useMarkAsCompleted } from "@/hooks/useAppointments"
 import { useStaff } from "@/hooks/useUsers"
 import { PaginationControls } from "@/components/global/pagination-controls"
+import { LoadingContent } from "@/components/global"
 
 interface AppointmentsTableProps {
-  readonly appointments: AppointmentResponseDTO[]
-  readonly onEdit?: (appointment: AppointmentResponseDTO) => void
-  readonly readOnly?: boolean
-  readonly query?: string
-  readonly showActionsColumn?: boolean
-  readonly allowEdit?: boolean
-  readonly allowCancel?: boolean
-  readonly allowComplete?: boolean
-  readonly allowDelete?: boolean
-  readonly initiatedBy?: "DOCTOR" | "SECRETARY" | "ADMIN"
-  readonly pageSize?: number
+  appointments: AppointmentResponseDTO[]
+  onEdit?: (appointment: AppointmentResponseDTO) => void
+  readOnly?: boolean
+  query?: string
+  showActionsColumn?: boolean
+  allowEdit?: boolean
+  allowCancel?: boolean
+  allowComplete?: boolean
+  allowDelete?: boolean
+  initiatedBy?: "DOCTOR" | "SECRETARY" | "ADMIN"
+  pageSize?: number
+  isLoading?: boolean
 }
 
-export function AppointmentsTable({ appointments, onEdit, readOnly = false, query = "", showActionsColumn, allowEdit, allowCancel, allowComplete, allowDelete, initiatedBy = "SECRETARY", pageSize = 10 }: Readonly<AppointmentsTableProps>) {
+export function AppointmentsTable({ appointments, onEdit, readOnly = false, query = "", showActionsColumn, allowEdit, allowCancel, allowComplete, allowDelete, initiatedBy = "SECRETARY", pageSize = 10, isLoading }: Readonly<AppointmentsTableProps>) {
   const deleteAppointment = useDeleteAppointment()
   const cancelAppointment = useCancelAppointment()
   const markAsCompleted = useMarkAsCompleted()
@@ -139,11 +141,19 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
         </TableRow>
       </TableHeader>
       <TableBody>
-        {filteredAppointments.length === 0 && (
+        {isLoading ? (
           <TableRow>
-            <TableCell colSpan={columnCount} className="text-center text-muted-foreground">Aucun rendez-vous</TableCell>
+            <TableCell colSpan={columnCount} className="text-center">
+              <LoadingContent loadingText={"Chargement des Rendez-vous"} />
+            </TableCell>
           </TableRow>
-        )}
+        ) : (
+          <>
+            {filteredAppointments.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={columnCount} className="text-center text-muted-foreground">Aucun rendez-vous</TableCell>
+              </TableRow>
+            )}
         {pagedAppointments.map((apt) => {
           const canCancel = apt.status === "SCHEDULED"
           const canEdit = apt.status === "SCHEDULED"
@@ -215,12 +225,14 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
               )}
             </TableRow>
           )
-        })}
+            })}
+          </>
+        )}
       </TableBody>
     </Table>
 
     {/* Pagination controls */}
-    {filteredAppointments.length > 0 && (
+    {!isLoading && filteredAppointments.length > 0 && (
       <div className="mt-4 flex items-center justify-end">
         <PaginationControls
           currentPage={page}

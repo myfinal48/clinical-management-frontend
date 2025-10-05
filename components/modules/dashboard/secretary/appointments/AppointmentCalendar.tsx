@@ -47,10 +47,10 @@ export function AppointmentCalendar() {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState<{ start: Date; end: Date }>()
   const [conflictCheck, setConflictCheck] = useState<{
-    doctor: string
+    doctorId: string
     dateTime: string
     show: boolean
-  }>({ doctor: "", dateTime: "", show: false })
+  }>({ doctorId: "", dateTime: "", show: false })
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
 
@@ -62,7 +62,7 @@ export function AppointmentCalendar() {
 
   
   const { data: conflictData } = useTimeSlotConflict(
-    conflictCheck.doctor,
+    conflictCheck.doctorId,
     conflictCheck.dateTime,
     selectedAppointment?.id,
   )
@@ -157,7 +157,7 @@ export function AppointmentCalendar() {
       const newDateTime = dropInfo.event.start
       if (!newDateTime) return
       setConflictCheck({
-        doctor: resolveDoctorId(appointment),
+        doctorId: resolveDoctorId(appointment),
         dateTime: newDateTime.toISOString(),
         show: true,
       })
