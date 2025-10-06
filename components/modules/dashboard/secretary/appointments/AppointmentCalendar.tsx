@@ -18,6 +18,7 @@ import { Root as VisuallyHidden } from "@radix-ui/react-visually-hidden"
 import { Calendar, User, MapPin, Filter } from "lucide-react"
 
 import { AppointmentForm } from "./AppointmentForm"
+import { BUSINESS_HOURS, SLOT_DURATION, SLOT_LABEL_INTERVAL } from "@/lib/businessHours"
 import { AppointmentDetails } from "./AppointmentDetails"
 import { ConflictNotification } from "./ConflictNotification"
 
@@ -46,10 +47,10 @@ export function AppointmentCalendar() {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState<{ start: Date; end: Date }>()
   const [conflictCheck, setConflictCheck] = useState<{
-    doctor: string
+    doctorId: string
     dateTime: string
     show: boolean
-  }>({ doctor: "", dateTime: "", show: false })
+  }>({ doctorId: "", dateTime: "", show: false })
   const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
 
@@ -61,7 +62,7 @@ export function AppointmentCalendar() {
 
   
   const { data: conflictData } = useTimeSlotConflict(
-    conflictCheck.doctor,
+    conflictCheck.doctorId,
     conflictCheck.dateTime,
     selectedAppointment?.id,
   )
@@ -93,7 +94,6 @@ export function AppointmentCalendar() {
     [doctors, doctorsLoading]
   )
 
-  // Safely resolve the doctor identifier from an appointment (some data may provide doctorId or doctor)
   const resolveDoctorId = useCallback((a: AppointmentResponseDTO): string => {
     const id = a.doctorId || a.doctor
     return id ? String(id) : ""
@@ -157,26 +157,21 @@ export function AppointmentCalendar() {
       const newDateTime = dropInfo.event.start
       if (!newDateTime) return
       setConflictCheck({
-        doctor: resolveDoctorId(appointment),
+        doctorId: resolveDoctorId(appointment),
         dateTime: newDateTime.toISOString(),
         show: true,
       })
-      try {
-        await updateAppointment.mutateAsync({
-          id: appointment.id,
-          data: {
-            dateTime: newDateTime.toISOString(),
-            reason: appointment.reason,
-            doctorId: resolveDoctorId(appointment),
-            room: appointment.room,
-            patientId: appointment.patientId,
-            status: appointment.status,
-          },
-        })
-      } catch (error: unknown) {
-        dropInfo.revert()
-        console.error("Event drop error:", error)
-      }
+      await updateAppointment.mutateAsync({
+        id: appointment.id,
+        data: {
+          dateTime: newDateTime.toISOString(),
+          reason: appointment.reason,
+          doctorId: resolveDoctorId(appointment),
+          room: appointment.room,
+          patientId: appointment.patientId,
+          status: appointment.status,
+        },
+      })
     },
     [updateAppointment, resolveDoctorId]
   )
@@ -349,10 +344,10 @@ export function AppointmentCalendar() {
             selectMirror={true}
             dayMaxEvents={true}
             weekends={false}
-            slotMinTime="08:00:00"
-            slotMaxTime="19:00:00"
-            slotDuration="00:30:00"
-            slotLabelInterval="01:00:00"
+            slotMinTime={BUSINESS_HOURS.START_TIME_FULL}
+            slotMaxTime={BUSINESS_HOURS.END_TIME_FULL}
+            slotDuration={SLOT_DURATION}
+            slotLabelInterval={SLOT_LABEL_INTERVAL}
             height="auto"
             editable={true}
             droppable={true}
@@ -363,9 +358,9 @@ export function AppointmentCalendar() {
             eventDrop={handleEventDrop}
             eventContent={renderEventContent}
             businessHours={{
-              daysOfWeek: [1, 2, 3, 4, 5],
-              startTime: "08:00",
-              endTime: "18:00",
+              daysOfWeek: BUSINESS_HOURS.DAYS_OF_WEEK,
+              startTime: BUSINESS_HOURS.START,
+              endTime: BUSINESS_HOURS.END,
             }}
             selectConstraint="businessHours"
             eventConstraint="businessHours"
@@ -398,6 +393,7 @@ export function AppointmentCalendar() {
                 setIsFormOpen(true)
               }}
               onClose={() => setIsDetailsOpen(false)}
+              isUpdateAppointment={updateAppointment.isPending}
             />
           )}
         </DialogContent>

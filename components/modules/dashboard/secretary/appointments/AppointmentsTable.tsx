@@ -5,28 +5,30 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { MoreHorizontal, Edit, Trash2, AlertCircle, CheckCircle2 } from "lucide-react"
+import { MoreHorizontal, Edit, Trash2, AlertCircle, CheckCircle2, ArrowUp, ArrowDown } from "lucide-react"
 import type { AppointmentResponseDTO } from "@/types/appointment"
 import { AppointmentStatus, AppointmentStatusLabels, AppointmentStatusColors } from "@/types/appointment"
 import { useDeleteAppointment, useCancelAppointment, useMarkAsCompleted } from "@/hooks/useAppointments"
 import { useStaff } from "@/hooks/useUsers"
 import { PaginationControls } from "@/components/global/pagination-controls"
+import { LoadingContent } from "@/components/global"
 
 interface AppointmentsTableProps {
-  readonly appointments: AppointmentResponseDTO[]
-  readonly onEdit?: (appointment: AppointmentResponseDTO) => void
-  readonly readOnly?: boolean
-  readonly query?: string
-  readonly showActionsColumn?: boolean
-  readonly allowEdit?: boolean
-  readonly allowCancel?: boolean
-  readonly allowComplete?: boolean
-  readonly allowDelete?: boolean
-  readonly initiatedBy?: "DOCTOR" | "SECRETARY" | "ADMIN"
-  readonly pageSize?: number
+  appointments: AppointmentResponseDTO[]
+  onEdit?: (appointment: AppointmentResponseDTO) => void
+  readOnly?: boolean
+  query?: string
+  showActionsColumn?: boolean
+  allowEdit?: boolean
+  allowCancel?: boolean
+  allowComplete?: boolean
+  allowDelete?: boolean
+  initiatedBy?: "DOCTOR" | "SECRETARY" | "ADMIN"
+  pageSize?: number
+  isLoading?: boolean
 }
 
-export function AppointmentsTable({ appointments, onEdit, readOnly = false, query = "", showActionsColumn, allowEdit, allowCancel, allowComplete, allowDelete, initiatedBy = "SECRETARY", pageSize = 10 }: Readonly<AppointmentsTableProps>) {
+export function AppointmentsTable({ appointments, onEdit, readOnly = false, query = "", showActionsColumn, allowEdit, allowCancel, allowComplete, allowDelete, initiatedBy = "SECRETARY", pageSize = 10, isLoading }: Readonly<AppointmentsTableProps>) {
   const deleteAppointment = useDeleteAppointment()
   const cancelAppointment = useCancelAppointment()
   const markAsCompleted = useMarkAsCompleted()
@@ -91,6 +93,17 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
   }, [appointments, query, getDoctorName])
 
   const [page, setPage] = useState(0)
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc")
+  const toggleDateSort = () => setSortDir((d) => (d === "asc" ? "desc" : "asc"))
+
+  const sortedAppointments = useMemo(() => {
+    const arr = [...filteredAppointments]
+    arr.sort((a, b) => {
+      const diff = new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()
+      return sortDir === "asc" ? diff : -diff
+    })
+    return arr
+  }, [filteredAppointments, sortDir])
   const totalPages = Math.max(1, Math.ceil(filteredAppointments.length / pageSize))
 
   useEffect(() => {
@@ -100,16 +113,26 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
   const pagedAppointments = useMemo(() => {
     const start = page * pageSize
     const end = start + pageSize
-    return filteredAppointments.slice(start, end)
-  }, [filteredAppointments, page, pageSize])
+    return sortedAppointments.slice(start, end)
+  }, [sortedAppointments, page, pageSize])
 
   return (
     <>
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Date</TableHead>
-          <TableHead>Heure</TableHead>
+          <TableHead>
+            <Button variant="ghost" size="sm" className="p-0 h-auto font-medium" onClick={toggleDateSort}>
+              <span className="mr-1">Date</span>
+              {sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+            </Button>
+          </TableHead>
+          <TableHead>
+            <Button variant="ghost" size="sm" className="p-0 h-auto font-medium" onClick={toggleDateSort}>
+              <span className="mr-1">Heure</span>
+              {sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+            </Button>
+          </TableHead>
           <TableHead>Patient</TableHead>
           <TableHead>Médecin</TableHead>
           <TableHead>Salle</TableHead>
@@ -118,11 +141,19 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
         </TableRow>
       </TableHeader>
       <TableBody>
-        {filteredAppointments.length === 0 && (
+        {isLoading ? (
           <TableRow>
-            <TableCell colSpan={columnCount} className="text-center text-muted-foreground">Aucun rendez-vous</TableCell>
+            <TableCell colSpan={columnCount} className="text-center">
+              <LoadingContent loadingText={"Chargement des Rendez-vous"} />
+            </TableCell>
           </TableRow>
-        )}
+        ) : (
+          <>
+            {filteredAppointments.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={columnCount} className="text-center text-muted-foreground">Aucun rendez-vous</TableCell>
+              </TableRow>
+            )}
         {pagedAppointments.map((apt) => {
           const canCancel = apt.status === "SCHEDULED"
           const canEdit = apt.status === "SCHEDULED"
@@ -194,12 +225,14 @@ export function AppointmentsTable({ appointments, onEdit, readOnly = false, quer
               )}
             </TableRow>
           )
-        })}
+            })}
+          </>
+        )}
       </TableBody>
     </Table>
 
     {/* Pagination controls */}
-    {filteredAppointments.length > 0 && (
+    {!isLoading && filteredAppointments.length > 0 && (
       <div className="mt-4 flex items-center justify-end">
         <PaginationControls
           currentPage={page}

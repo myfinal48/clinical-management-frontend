@@ -13,10 +13,8 @@ import { PatientForm } from './PatientForm';
 import { MoreHorizontal, SearchX, UserCircle } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { toast } from "sonner";
 import { Input } from '@/components/ui/input';
-import { EmptyState } from '@/components/global/empty-state';
-import { PaginationControls } from '@/components/global/pagination-controls';
+import { EmptyState, PaginationControls, SubmitButton } from '@/components/global';
 
 export function PatientManagement() {
   const { getPatients } = usePatients();
@@ -38,21 +36,9 @@ export function PatientManagement() {
 
   const handleSubmit = (data: PatientRequestData) => {
     if (editPatient) {
-      updatePatient.mutate({ id: editPatient.id, data }, {
-        onSuccess: () => {
-          toast.success("Patient modifié avec succès !");
-          setOpen(false);
-          setEditPatient(null);
-        }
-      });
+      updatePatient.mutate({ id: editPatient.id, data });
     } else {
-      createPatient.mutate({ data }, {
-        onSuccess: () => {
-          toast.success("Patient créé avec succès !");
-          setOpen(false);
-          setEditPatient(null);
-        }
-      });
+      createPatient.mutate({ data });
     }
   };
 
@@ -270,12 +256,10 @@ export function PatientManagement() {
             <Button variant="outline" onClick={() => setDeleteDialog({ open: false })}>
               Annuler
             </Button>
-            <Button variant="destructive" onClick={() => {
+            <SubmitButton loading={deletePatient.isPending} showSpinnerOnly label="Supprimer" variant="destructive" onClick={() => {
               if (deleteDialog.id) deletePatient.mutate(deleteDialog.id);
               setDeleteDialog({ open: false });
-            }}>
-              Supprimer
-            </Button>
+            }} />
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -7,54 +7,89 @@ import type {
   TimeSlotConflict,
 } from "@/types/appointment"
 
+const BASE_URL = "/appointments"
+const DEFAULT_PAGE_SIZE = Number(process.env.NEXT_PUBLIC_DEFAULT_PAGE_SIZE ?? 100)
+
+type PageableOptions = {
+  page?: number
+  size?: number
+  sort?: string
+}
+
 export const appointmentService = {
-  getAll: async (): Promise<AppointmentResponseDTO[]> => {
-    const response = await apiClient.get("/appointments")
+  /**
+   * Get all appointments with optional pagination
+   */
+  getAll: async (options?: PageableOptions): Promise<AppointmentResponseDTO[]> => {
+    const params = new URLSearchParams()
+    params.set("size", String(options?.size ?? DEFAULT_PAGE_SIZE))
+    if (options?.page !== undefined) params.set("page", String(options.page))
+    if (options?.sort) params.set("sort", options.sort)
+    
+    const response = await apiClient.get(`${BASE_URL}?${params.toString()}`)
     return response.data.content
   },
 
-  getFiltered: async (filters: AppointmentFilters): Promise<AppointmentResponseDTO[]> => {
+  /**
+   * Get appointments for a specific doctor using the dedicated endpoint
+   */
+  getByDoctor: async (doctorId: string, options?: PageableOptions): Promise<AppointmentResponseDTO[]> => {
     const params = new URLSearchParams()
+    params.set("size", String(options?.size ?? DEFAULT_PAGE_SIZE))
+    if (options?.page !== undefined) params.set("page", String(options.page))
+    if (options?.sort) params.set("sort", options.sort)
+    
+    const response = await apiClient.get(`${BASE_URL}/doctor/${doctorId}?${params.toString()}`)
+    return response.data.content
+  },
 
-    if (filters.doctor) params.append("doctorId", filters.doctor)
+  /**
+   * Get filtered appointments with clean parameter handling
+   */
+  getFiltered: async (filters: AppointmentFilters, options?: PageableOptions): Promise<AppointmentResponseDTO[]> => {
+    const params = new URLSearchParams()
+    params.set("size", String(options?.size ?? DEFAULT_PAGE_SIZE))
+    if (options?.page !== undefined) params.set("page", String(options.page))
+    if (options?.sort) params.set("sort", options.sort)
+
+    if (filters.doctorId) params.append("doctorId", filters.doctorId)
     if (filters.date) params.append("date", filters.date)
     if (filters.room) params.append("room", filters.room)
     if (filters.status) params.append("status", filters.status)
 
-    const response = await apiClient.get(`/appointments?${params.toString()}`)
+    const response = await apiClient.get(`${BASE_URL}?${params.toString()}`)
     return response.data.content
   },
 
   getById: async (id: number): Promise<AppointmentResponseDTO> => {
-    const response = await apiClient.get(`/appointments/${id}`)
+    const response = await apiClient.get(`${BASE_URL}/${id}`)
     return response.data
   },
 
   create: async (data: AppointmentCreateDTO): Promise<AppointmentResponseDTO> => {
-    const response = await apiClient.post("/appointments", data)
+    const response = await apiClient.post(`${BASE_URL}`, data)
     return response.data
   },
 
-  // Mettre à jour un rendez-vous
   update: async (id: number, data: AppointmentUpdateDTO): Promise<AppointmentResponseDTO> => {
-    const response = await apiClient.put(`/appointments/${id}`, data)
+    const response = await apiClient.put(`${BASE_URL}/${id}`, data)
     return response.data
   },
 
   delete: async (id: number): Promise<void> => {
-    await apiClient.delete(`/appointments/${id}`)
+    await apiClient.delete(`${BASE_URL}/${id}`)
   },
 
   cancel: async (id: number, initiatedBy: string, reason?: string): Promise<AppointmentResponseDTO> => {
     const params = new URLSearchParams({ initiatedBy })
     if (reason) params.append("reason", reason)
-    const response = await apiClient.put(`/appointments/${id}/cancel?${params.toString()}`)
+    const response = await apiClient.put(`${BASE_URL}/${id}/cancel?${params.toString()}`)
     return response.data
   },
 
-  checkTimeSlotConflict: async (doctor: string, dateTime: string, excludeId?: number): Promise<TimeSlotConflict> => {
+  checkTimeSlotConflict: async (doctorId: string, dateTime: string, excludeId?: number): Promise<TimeSlotConflict> => {
     const params = new URLSearchParams({
-      doctor,
+      doctorId,
       dateTime,
     })
 
@@ -62,35 +97,22 @@ export const appointmentService = {
       params.append("excludeId", excludeId.toString())
     }
 
-    const response = await apiClient.get(`/appointments/check-conflict?${params.toString()}`)
-    return response.data
-  },
-
-  getAlternativeSlots: async (doctor: string, dateTime: string): Promise<string[]> => {
-    const params = new URLSearchParams({
-      doctor,
-      dateTime,
-    })
-
-    // Backend endpoint is '/appointments/alternatives'
-    const response = await apiClient.get(`/appointments/alternatives?${params.toString()}`)
+    const response = await apiClient.get(`${BASE_URL}/check-conflict?${params.toString()}`)
     return response.data
   },
 
   markAsCompleted: async (id: number): Promise<AppointmentResponseDTO> => {
-    const response = await apiClient.put(`/appointments/${id}/complete`)
+    const response = await apiClient.put(`${BASE_URL}/${id}/complete`)
     return response.data
   },
 
   markAsNoShow: async (id: number): Promise<AppointmentResponseDTO> => {
-    const response = await apiClient.put(`/appointments/${id}`, { status: "NO_SHOW" })
+    const response = await apiClient.put(`${BASE_URL}/${id}`, { status: "NO_SHOW" })
     return response.data
   },
   
-  // Get total count of appointments using pagination metadata
   getCount: async (): Promise<number> => {
-    const response = await apiClient.get(`/appointments?size=1`)
-    // Spring Data Page exposes totalElements
+    const response = await apiClient.get(`${BASE_URL}?size=1`)
     return response.data?.totalElements ?? (Array.isArray(response.data?.content) ? response.data.content.length : 0)
   },
 }

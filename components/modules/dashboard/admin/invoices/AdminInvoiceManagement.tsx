@@ -13,7 +13,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { Invoice } from '@/types/invoice';
 import { Receipt } from 'lucide-react';
 import { InvoiceDetailModal } from './InvoiceDetailModal';
-import { PaginationControls } from '@/components/global/pagination-controls';
+import { PaginationControls } from '@/components/global';
 
 enum InvoiceTabType {
   ALL = 'all',

@@ -7,15 +7,17 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { FC, useEffect, useState } from 'react';
 import { User, Calendar, BadgeCheck, BadgeX, FileText, CreditCard} from 'lucide-react';
+import { SubmitButton } from '@/components/global';
 
 interface InvoiceDetailModalProps {
   invoice: Invoice | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDownload?: (invoice: Invoice) => void;
+  isDownloadPending?: boolean;
 }
 
-export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open, onOpenChange, onDownload }) => {
+export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open, onOpenChange, onDownload, isDownloadPending }) => {
   const [issuedAt, setIssuedAt] = useState('');
   const [datePaid, setDatePaid] = useState('');
 
@@ -76,12 +78,14 @@ export const InvoiceDetailModal: FC<InvoiceDetailModalProps> = ({ invoice, open,
         <DialogFooter className="bg-muted px-6 py-3 flex justify-between">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="font-semibold">Fermer</Button>
           {onDownload && (
-            <Button
+            <SubmitButton
               variant="default"
               onClick={() => onDownload(invoice)}
-            >
-              Télécharger le PDF
-            </Button>
+              loading={isDownloadPending}
+              label='Télécharger le PDF'
+              showSpinnerOnly
+              disabled={isDownloadPending}
+            />
           )}
         </DialogFooter>
       </DialogContent>

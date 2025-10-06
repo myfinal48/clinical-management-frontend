@@ -167,13 +167,11 @@ export const InvoiceManagement: React.FC = () => {
             </TableBody>
           </Table>
           {filteredInvoices.length > 0 && (
-            <div className="mt-4 flex items-center justify-end">
-              <PaginationControls
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={(p: number) => setPage(Math.min(Math.max(0, p), totalPages - 1))}
-              />
-            </div>
+            <PaginationControls
+              currentPage={page}
+              totalPages={totalPages}
+              onPageChange={(p: number) => setPage(Math.min(Math.max(0, p), totalPages - 1))}
+            />
           )}
         </TabsContent>
       </Tabs>
@@ -190,21 +188,15 @@ export const InvoiceManagement: React.FC = () => {
             </Button>
             <SubmitButton
               loading={payInvoice.isPending}
-              loadingText="Marquage..."
               variant="default"
+              label='Marquer comme payée'
+              showSpinnerOnly
               onClick={() => {
                 if (invoiceToPay) {
-                  payInvoice.mutate(invoiceToPay.id, {
-                    onSuccess: () => {
-                      toast.success('Facture marquée comme payée');
-                      setConfirmPayOpen(false);
-                    }
-                  });
+                  payInvoice.mutate(invoiceToPay.id);
                 }
               }}
-            >
-              Confirmer
-            </SubmitButton>
+            />
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -220,25 +212,19 @@ export const InvoiceManagement: React.FC = () => {
             </Button>
             <SubmitButton
               loading={deleteInvoice.isPending}
-              loadingText="Suppression..."
+              showSpinnerOnly
               variant="destructive"
+              label="Supprimer"
               onClick={() => {
                 if (invoiceToDelete) {
-                  deleteInvoice.mutate(invoiceToDelete.id, {
-                    onSuccess: () => {
-                      toast.success('Facture supprimée avec succès');
-                      setConfirmDeleteOpen(false);
-                    }
-                  });
+                  deleteInvoice.mutate(invoiceToDelete.id);
                 }
               }}
-            >
-              Supprimer
-            </SubmitButton>
+            />
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <InvoiceDetailModal invoice={selectedInvoiceDetail} open={detailOpen} onOpenChange={setDetailOpen} onDownload={handleDownload} />
+      <InvoiceDetailModal invoice={selectedInvoiceDetail} open={detailOpen} onOpenChange={setDetailOpen} onDownload={handleDownload} isDownloadPending={downloadInvoicePdf.isPending} />
     </Card>
   );
 };
