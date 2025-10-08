@@ -4,7 +4,6 @@ import { useMemo, useState } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import { Check, ChevronsUpDown, Loader2, Search } from "lucide-react"
 
@@ -68,7 +67,7 @@ export function SearchableSelect({
             className="h-8"
           />
         </div>
-        <ScrollArea className="max-h-60">
+        <div className="max-h-60 overflow-y-auto pr-1">
           <div className="space-y-1">
             {filtered.length === 0 && (
               <div className="px-2 py-3 text-sm text-muted-foreground">{emptyText}</div>
@@ -87,7 +86,7 @@ export function SearchableSelect({
               </button>
             ))}
           </div>
-        </ScrollArea>
+        </div>
       </PopoverContent>
     </Popover>
   )

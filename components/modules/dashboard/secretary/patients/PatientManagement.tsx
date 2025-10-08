@@ -36,15 +36,21 @@ export function PatientManagement() {
 
   const handleSubmit = (data: PatientRequestData) => {
     if (editPatient) {
-      updatePatient.mutate({ id: editPatient.id, data });
+      updatePatient.mutate(
+        { id: editPatient.id, data },
+        { onSuccess: () => { setOpen(false); setEditPatient(null); } }
+      );
     } else {
-      createPatient.mutate({ data });
+      createPatient.mutate(
+        { data },
+        { onSuccess: () => { setOpen(false); } }
+      );
     }
   };
 
   const filteredPatients = useMemo(() => {
     if (!getPatients.data) return [];
-    
+
     const q = search.toLowerCase().trim();
     if (!q) return getPatients.data;
     

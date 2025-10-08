@@ -1,16 +1,20 @@
 "use client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, Calendar, FileText } from "lucide-react"
-import { useTodayAppointments } from "@/hooks/useAppointments"
+import { useFilteredAppointments } from "@/hooks/useAppointments"
 import { useUserStore } from "@/stores/userStore"
 import { AppointmentStatus } from "@/types/appointment"
 import { usePatients } from "@/hooks/usePatients"
 import { usePrescriptions } from "@/hooks/usePrescriptions"
 import { Skeleton } from "@/components/ui/skeleton"
+import { format } from "date-fns"
 
 export function DoctorDashboard() {
     const { user } = useUserStore();
-    const { data: todayAppointments, isLoading } = useTodayAppointments();
+    const todayStr = format(new Date(), "yyyy-MM-dd")
+    const { data: todayAppointments, isLoading } = useFilteredAppointments(
+        user?.id ? { doctorId: String(user.id), date: todayStr } : { date: todayStr }
+    );
     const doctorAppointments = todayAppointments?.filter(a => a.doctor === String(user?.id) && a.status === AppointmentStatus.SCHEDULED) ?? [];
     const { getPatients } = usePatients();
     const { data: prescriptions, isLoading: rxLoading } = usePrescriptions();
